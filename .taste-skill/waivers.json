@@ -1,0 +1,17 @@
+[
+ {
+  "check": "one-heading",
+  "target": "h2#frosttime-h",
+  "reason": "the hero window and the dashboard band both read 3h 39m by design: the hero's window is the same dashboard shown in the first screen, and the app-frame section repeats the reading as its own headline number. Two headings share a screen only in the scroll band between the two, 9% of positions, because the hero window fades into section 2 by design (the centred hero's mask)."
+ },
+ {
+  "check": "section-air",
+  "target": "section#detail screen group 2",
+  "reason": "the second group holds the two cards whose panels sit at the bottom of the screen; the section is two screens by the g2 rule and the group is the tail of the grid. Filling it to 40% would need a fifth card or larger panels, both of which push the section past two screens on a phone."
+ },
+ {
+  "check": "section-gaps",
+  "target": "section#frostbackup / section#detail",
+  "reason": "the gap is larger because #frostbackup's split text is short on the right column; the rhythm is space (one ground, sections parted by space), and the checker's median is pulled down by the tight hero-to-frosttime pair. Equal padding would make the split look broken."
+ }
+]

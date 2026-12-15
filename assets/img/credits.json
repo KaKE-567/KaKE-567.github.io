@@ -1,0 +1,20 @@
+{
+ "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+ "photos": [
+  {
+   "file": "photo-f129470457.jpg",
+   "files": [
+    "photo-f129470457-500.jpg",
+    "photo-f129470457-960.jpg",
+    "photo-f129470457.jpg"
+   ],
+   "id": "f129470457",
+   "alt": "Smartphone display screen",
+   "by": "Skitterphoto",
+   "licence": "CC0",
+   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "page": "https://commons.wikimedia.org/wiki/File:Smartphone_display_screen.jpg",
+   "source": "Wikimedia Commons"
+  }
+ ]
+}

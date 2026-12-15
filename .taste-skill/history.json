@@ -1,0 +1,25 @@
+{
+ "palettes": [
+  "green-black-bone"
+ ],
+ "types": [
+  "instrument"
+ ],
+ "dealt": [
+  "instrument",
+  "gabarito",
+  "geist"
+ ],
+ "moments": [
+  {
+   "id": "iris-opens",
+   "at": "2026-12-15T15:53:18.726Z",
+   "seed": "1c324936"
+  },
+  {
+   "id": "word-highlight",
+   "at": "2026-12-15T15:53:18.726Z",
+   "seed": "1c324936"
+  }
+ ]
+}

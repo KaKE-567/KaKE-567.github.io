@@ -1,1061 +1,424 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="software" data-radius="soft" data-ground="sand" data-buttons="solid" data-motion>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>KaKE-567</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="Developer portfolio for KaKE-567 with live demos: a FrostTime dashboard simulation with a range switcher and tappable hour chart, and a FrostBackup archive pipeline you can run with layers switched off. Dark instrument styling; all links point to GitHub.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-
+<title>KaKE-567: Android apps that run nothing in the background</title>
+<meta name="description" content="FrostTime reads Android's screen time log when you open it and costs 0.0% of battery. FrostBackup restores apps still signed in after a ROM flash. Both are on GitHub.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KaKE-567: Android apps that run nothing in the background">
+<meta property="og:description" content="A screen time monitor that reads the log when you open it, and a root backup app that restores apps still signed in.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#161c1a">
+<!-- <link rel="canonical" href="https://kake-567.github.io/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<link rel="stylesheet" href="assets/layout/demo.css">
 <style>
-/* ---------------------------------------------------------------------------
-   KaKE-567 · developer portfolio, v3 — "run the work"
-   Concept: two live demos, not screenshots. A dashboard you switch ranges
-   on, and a backup pipeline you run with layers switched off. Chrome is the
-   console theme FrostTime ships: graphite, hairline rules, tabular figures.
-   Ice blue = a person's action; mint = what the instrument measured.
-   Background is a slow, pointer-lit field — quiet, never a toy.
---------------------------------------------------------------------------- */
 :root {
-  --bg:          #0E141B;
-  --raised:      #171F29;
-  --raised-2:    #202B37;
-  --well:        #0A0F15;
-  --ink:         #E9F0F6;
-  --ink-dim:     #C0CDD8;
-  --muted:       #93A6B5;
-  --rule:        #2E3B47;
-  --rule-strong: #46586A;
-  --ice:         #9FD8FF;
-  --ice-ink:     #06131E;
-  --ice-soft:    rgba(159, 216, 255, 0.12);
-  --mint:        #7EE3C3;
-  --mint-soft:   rgba(126, 227, 195, 0.12);
-  --ok:          #61CB7C;
-  --bad:         #F68067;
-  --bad-soft:    rgba(246, 128, 103, 0.12);
-  color-scheme: dark;
+  --p-bg: #161c1a; --p-surface: #1f2725; --p-ink: #e3e2da; --p-muted: #8e948d;
+  --p-accent: #9fc7b8; --p-accent-ink: #161c1a; --p-action: #9fc7b8; --p-action-ink: #161c1a;
+  --p-inv-bg: #e3e2da; --p-inv-surface: #d3d2cb; --p-inv-ink: #161c1a; --p-inv-muted: #555a55;
+  --p-inv-accent: #161c1a; --p-inv-accent-ink: #e3e2da; --p-inv-action: #161c1a; --p-inv-action-ink: #e3e2da;
+  --font-display: "Instrument Sans", system-ui, sans-serif;
+  --font-text: "Instrument Sans", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.028em;
+  --display-tracking-xl: -0.036em;
+  --display-stretch: 96%;
+  --ly-scale: 1.04;
 }
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 56px; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
-  font-size: 16.5px;
-  line-height: 1.62;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  -webkit-font-smoothing: antialiased;
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/terminal-run/fragment.css">
+<link rel="stylesheet" href="assets/ui/stat/fragment.css">
+<link rel="stylesheet" href="assets/ui/code/fragment.css">
+<link rel="stylesheet" href="assets/ui/checklist/fragment.css">
+<link rel="stylesheet" href="assets/ui/pipeline-board/fragment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/word-highlight/moment.js">
+<style>
+/* ---------------------------------------------------------------- the FrostTime dashboard
+   The client's own screen, drawn as live HTML: the hour band is the app's signature chart,
+   twenty-four tracks with the measured hours rising from the floor. */
+.ft-app.ui { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); margin-top: var(--s-7);
+  background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+.ft-app > .ft-pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.ft-app > .ft-pane + .ft-pane { border-left: 1px solid var(--u-line); }
+.ft-bar { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-bottom: 1px solid var(--u-line); font-size: 13px; color: var(--u-muted); }
+.ft-dots { display: flex; gap: 6px; }
+.ft-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--u-line); }
+.ft-crumb { color: var(--u-ink); font-weight: 500; }
+.ft-sp { flex: 1; }
+.ft-list { list-style: none; margin: 0; padding: 6px 0; }
+.ft-list li { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 10px; padding: 9px 14px; font-size: 14px; }
+.ft-list li.is-on { background: color-mix(in oklab, var(--u-ink) 7%, transparent); }
+.ft-mark { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font-size: 10px; font-weight: 600; color: var(--p-bg); }
+.ft-list b { font-weight: 500; }
+.ft-list time { font-family: var(--font-mono); font-size: 12px; color: var(--u-muted); }
+.ft-main { padding: 18px 20px 0; }
+.ft-read { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.ft-read .n { font-family: var(--font-display); font-size: clamp(38px, 4.4vw, 54px); font-weight: var(--display-weight); letter-spacing: var(--display-tracking-xl); line-height: 1; }
+.ft-read .u { color: var(--u-muted); font-size: 13px; }
+.ft-band { display: flex; align-items: flex-end; gap: 3px; height: 132px; margin-top: 18px; border-bottom: 1px solid var(--u-line); }
+.ft-band span { flex: 1 1 0; min-width: 0; min-height: 2px; border-radius: 2px 2px 0 0; background: color-mix(in oklab, var(--p-accent) 42%, transparent); }
+.ft-band span.is-peak { background: var(--p-accent); }
+.ft-axis { display: flex; justify-content: space-between; margin-top: 7px; font-family: var(--font-mono); font-size: 11px; color: var(--u-muted); }
+.ft-facts { display: flex; gap: 28px; flex-wrap: wrap; margin: 16px 0 0; padding: 0 0 22px; font-size: 13px; color: var(--u-muted); }
+.ft-facts b { color: var(--u-ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+.ft-facts div { display: flex; gap: 7px; }
+@media (min-width: 1024px) and (max-width: 1279px) { .ft-app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+@media (max-width: 1023px) {
+  .ft-app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .ft-app > .ft-pane--list { max-height: 208px; }
+  .ft-app > .ft-pane + .ft-pane { border-left: 0; border-top: 1px solid var(--u-line); }
 }
-.wrap { max-width: 860px; margin: 0 auto; }
-h1, h2, h3 {
-  font-family: "Newsreader", "Iowan Old Style", Georgia, serif;
-  font-weight: 400; letter-spacing: -0.015em; text-wrap: balance;
-}
-p { max-width: 65ch; }
-a { color: var(--ice); }
-code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.86em; color: var(--ink); }
-:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; border-radius: 3px; }
+@media (max-width: 639px) { .ft-app > .ft-pane--list { display: none; } .ft-band { height: 96px; } .ft-facts { gap: 16px; } }
+@media (max-width: 639px) { .closing__cta { margin-bottom: 40px; } .closing__cta .section-head { margin-bottom: 24px; } }
 
-/* ---- live background: pointer-lit field, very quiet ---- */
-#field {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  width: 100%; height: 100%;
-}
-body::after {                       /* fine grain, keeps the dark from banding */
-  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  opacity: 0.035; mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>");
-}
-.wrap, .snav { position: relative; z-index: 1; }
-@media (prefers-reduced-motion: reduce) { #field { display: none; } }
+/* the hero's window: the same dashboard, cropped by the frame's fade */
+.ft-hero { padding: 0 0 0; }
+.ft-hero .ft-main { padding: 20px 22px 0; }
+.ft-hero .ft-band { height: 108px; }
+@media (max-width: 639px) { .ft-hero .ft-band { height: 76px; } .ft-hero .ft-main { padding: 16px 16px 0; } }
 
-/* ---- topbar ---- */
-.topbar {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 12px; padding-block: 18px 0;
+/* the four cards' panels */
+#detail .panel { --p-h: 252px; }
+/* four cards stack on a phone into more than two screens: the section takes two there and the
+   panels give up the height the cards need (layout-v4.md, section 2) */
+@media (max-width: 639px) {
+  /* three cards stack on a phone; the panels carry the section and the lines go,
+     so the section keeps its one screen */
+  #detail .panel { --p-h: 128px; }
+  #detail .card p { display: none; }
+  #detail .card { gap: var(--s-2); }
+  #detail .section-head { margin-bottom: var(--s-5); }
 }
-.topbar .id {
-  font-family: "Instrument Sans", sans-serif; font-weight: 600;
-  color: var(--ink); text-decoration: none; letter-spacing: 0.01em;
-}
-.toplinks { display: flex; gap: 14px; align-items: center; }
-.toplinks a { font-size: 14.5px; text-decoration: none; white-space: nowrap; }
-.toplinks a:hover { text-decoration: underline; }
-.clock {
-  font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums;
-  font-size: 12px; color: var(--muted); border: 1px solid var(--rule);
-  border-radius: 5px; padding: 3px 9px; white-space: nowrap;
-}
-.clock b { color: var(--mint); font-weight: 500; }
-.clock .sep { color: var(--rule-strong); margin-inline: 5px; }
-@media (max-width: 420px) { .clock { display: none; } }
+/* the kit's pause control sits on the hero window; the page's ring has to read on that ground */
+.loop-pause:focus-visible { outline: 3px solid #fff; outline-offset: 0; box-shadow: 0 0 0 3px var(--p-bg), 0 0 0 6px #fff; }
 
-/* ---- hero ---- */
-.hero { padding-block: clamp(40px, 8vw, 76px) 48px; }
-.eyebrow {
-  font-family: "Instrument Sans", sans-serif; font-size: 11.5px; font-weight: 500;
-  letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin: 0 0 16px;
-}
-.eyebrow b { color: var(--mint); font-weight: 500; }
-/* no display headline: the page opens on the one-line description, set larger
-   than body copy so it still carries the first screen. */
-.hero .sub {
-  font-family: "Newsreader", Georgia, serif;
-  font-size: clamp(32px, 7vw, 56px); font-weight: 400; letter-spacing: -0.018em;
-  line-height: 1.16; color: var(--ink); margin: 0 0 34px; max-width: 22ch;
-  text-wrap: balance;
-}
+@media (max-width: 1279px) { .ui-code { font-size: 11px; } .ui-code__pre { font-size: 10.5px; } }
 
-.cta-row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
-.btn {
-  display: inline-block; background: var(--ice); color: var(--ice-ink);
-  font-family: "Instrument Sans", sans-serif; font-weight: 600; font-size: 14.5px;
-  text-decoration: none; padding: 10px 20px; border-radius: 6px; border: 1px solid var(--ice);
-  transition: background 140ms ease-out, transform 120ms ease-out;
+#frostbackup .frame { --p-h: 460px; background: var(--p-bg); }
+#frostbackup .frame .stage { background: var(--p-bg); }
+#frostbackup .frame .ui-term { --u-bg: #dfe5e1; --u-line: #b3beb9; --u-border: #9fada7; --u-ink: #16201e; --u-muted: #47534f; --u-accent: #2b6b57; --u-accent-ink: #f2f7f4; }
+@media (max-width: 639px) {
+  #frostbackup .frame { --p-h: 190px; }
+  #frostbackup .facts-list { display: none; }
+  #frostbackup .t-lead { font-size: 16px; line-height: 1.5; }
+  /* three cards stack on a phone: the section is one screen, so the panels give way */
+  #detail .panel { --p-h: 72px; }
+  #detail .card p { display: none; }
+  #detail .card { gap: var(--s-1); }
+  #detail .card h3 { margin-bottom: 0; }
 }
-.btn:hover { background: #BDE4FF; }
-.btn:active { transform: translateY(1px); }
-.btn.ghost { background: transparent; color: var(--ice); }
-.btn.ghost:hover { background: var(--ice-soft); }
-
-/* ---- sticky section nav ---- */
-.snav {
-  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
-  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
-  padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
-  background: rgba(14, 20, 27, 0.9);
-  -webkit-backdrop-filter: blur(12px) saturate(1.1); backdrop-filter: blur(12px) saturate(1.1);
-  border-bottom: 1px solid var(--rule);
-}
-body::before {                      /* paints the safe-area strip above the sticky bar */
-  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
-  z-index: 30; background: var(--bg);
-}
-.snav-in {
-  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none;
-  max-width: 860px; margin: 0 auto;
-}
-.snav-in::-webkit-scrollbar { display: none; }
-.snav a {
-  flex: 0 0 auto; padding: 10px 12px; font-size: 13px; font-weight: 500;
-  color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent;
-  font-family: "Instrument Sans", sans-serif; letter-spacing: 0.02em;
-  transition: color 130ms ease-out;
-}
-.snav a.on { color: var(--ink); border-bottom-color: var(--mint); }
-.snav a:hover { color: var(--ink); }
-.snav .progress {                    /* scroll progress as a mint hairline under the nav */
-  position: absolute; left: 0; bottom: -1px; height: 1px; width: 0%;
-  background: var(--mint); z-index: 21; transition: none;
-}
-
-/* ---- scroll choreography ----
-   Everything is visible at rest; the observer only *adds* a small entrance.
-   Reduced motion gets none of it. */
-.rv {
-  opacity: 1;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .rv {
-    opacity: 0;
-    transform: translateY(16px);
-    transition: opacity 620ms cubic-bezier(0.2, 0.7, 0.3, 1),
-                transform 620ms cubic-bezier(0.2, 0.7, 0.3, 1);
-    transition-delay: var(--d, 0ms);
-    will-change: opacity, transform;
-  }
-  .rv.in { opacity: 1; transform: none; }
-}
-
-section { position: relative; }
-/* rhythm: the sections don't all run the same width */
-#frosttime h2 { max-width: 12ch; }
-#frostbackup h2 { max-width: 13ch; }
-
-/* counters tick up when they first enter */
-.num { font-variant-numeric: tabular-nums; }
-
-/* ---- demo: FrostBackup archive pipeline ---- */
-.pipe { padding: 14px; display: grid; gap: 12px; }
-.pipe-tiers { display: flex; flex-wrap: wrap; gap: 6px; }
-.tier {
-  appearance: none; cursor: pointer; border-radius: 6px; padding: 6px 11px;
-  border: 1px solid var(--rule-strong); background: transparent; color: var(--muted);
-  font-family: "JetBrains Mono", monospace; font-size: 11.5px; letter-spacing: 0.04em;
-  transition: all 130ms ease-out;
-}
-.tier.on { border-color: var(--mint); color: var(--mint); background: var(--mint-soft); }
-.tier:not(.on):hover { color: var(--ink); }
-.pipe-run {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-}
-.pipe-run button {
-  appearance: none; cursor: pointer; border-radius: 6px; padding: 8px 18px;
-  border: 1px solid var(--ice); background: var(--ice); color: var(--ice-ink);
-  font-family: "Instrument Sans", sans-serif; font-weight: 600; font-size: 13.5px;
-  transition: background 130ms ease-out;
-}
-.pipe-run button:hover { background: #BDE4FF; }
-.pipe-run .status {
-  font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: var(--muted);
-  letter-spacing: 0.06em;
-}
-.pipe-log {
-  border: 1px solid var(--rule); border-radius: 7px; background: var(--raised);
-  padding: 10px 12px; min-height: 148px; max-height: 210px; overflow-y: auto;
-  font-family: "JetBrains Mono", monospace; font-size: 11.5px; line-height: 1.75;
-  color: var(--ink-dim);
-}
-.pipe-log .ln { display: flex; gap: 9px; white-space: nowrap; }
-.pipe-log .ln .st { flex: 0 0 auto; width: 12px; }
-.pipe-log .ln.ok .st { color: var(--ok); }
-.pipe-log .ln.no .st { color: var(--bad); }
-.pipe-log .ln.dim { color: var(--muted); }
-.pipe-log .ln.big { color: var(--ink); font-weight: 500; }
-.pipe-out {
-  display: flex; gap: 14px 22px; flex-wrap: wrap; align-items: baseline;
-  font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: var(--muted);
-  text-transform: uppercase; letter-spacing: 0.06em;
-}
-.pipe-out b { color: var(--mint); font-weight: 500; font-variant-numeric: tabular-nums; }
-.pipe-out .bad { color: var(--bad); }
-@media (max-width: 480px) { .pipe-log { font-size: 11px; } }
-
-/* ---- sections ---- */
-section { padding-block: 48px 56px; border-bottom: 1px solid var(--rule); }
-section:last-of-type { border-bottom: 0; }
-.tick {
-  font-family: "Instrument Sans", sans-serif; font-size: 11px; font-weight: 500;
-  letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px;
-}
-.tick b { color: var(--mint); font-weight: 600; margin-right: 9px; }
-section h2 {
-  font-size: clamp(28px, 5vw, 40px); font-weight: 400; letter-spacing: -0.012em;
-  line-height: 1.1; margin: 0 0 12px;
-}
-.lede { font-size: 17px; color: var(--ink-dim); margin: 0 0 22px; max-width: 60ch; }
-.lede b { color: var(--mint); font-weight: 500; font-variant-numeric: tabular-nums; }
-.lede strong { color: var(--ink); font-weight: 500; }
-section p { color: var(--ink-dim); margin: 0 0 16px; }
-section p strong { color: var(--ink); font-weight: 500; }
-
-/* ---- demo chrome ---- */
-.demo {
-  border: 1px solid var(--rule-strong); border-radius: 10px;
-  background: var(--well); overflow: hidden; margin-block: 24px;
-  box-shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 18px 40px -28px rgba(0,0,0,0.9);
-  transition: border-color 400ms ease-out;
-}
-.demo:hover { border-color: var(--rule-strong); border-color: #5E7488; }
-.demo-bar {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  padding: 9px 13px; border-bottom: 1px solid var(--rule); background: var(--raised);
-}
-.demo-bar .tag {
-  font-family: "JetBrains Mono", monospace; font-size: 10.5px; letter-spacing: 0.09em;
-  color: var(--mint); text-transform: uppercase;
-}
-.demo-bar .spacer { flex: 1; }
-.demo-note {
-  padding: 10px 13px; border-top: 1px solid var(--rule);
-  font-size: 12.5px; color: var(--muted); line-height: 1.55; max-width: none;
-}
-
-/* ---- range switcher ---- */
-.seg { display: inline-flex; border: 1px solid var(--rule-strong); border-radius: 7px; overflow: hidden; }
-.seg button {
-  appearance: none; border: 0; background: transparent; color: var(--muted);
-  font-family: "Instrument Sans", sans-serif; font-size: 12.5px; font-weight: 600;
-  padding: 5px 13px; cursor: pointer; border-right: 1px solid var(--rule);
-  transition: background 130ms ease-out, color 130ms ease-out;
-}
-.seg button:last-child { border-right: 0; }
-.seg button.on { background: var(--ice); color: var(--ice-ink); }
-.seg button:not(.on):hover { color: var(--ink); background: var(--ice-soft); }
-
-/* ---- demo 1: dashboard ---- */
-.dash { padding: 18px 14px 4px; }
-.dash-hero { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.dash-hero .big {
-  font-family: "Newsreader", Georgia, serif; font-weight: 300; letter-spacing: -0.03em;
-  font-size: clamp(44px, 10.5vw, 68px); line-height: 1; font-variant-numeric: lining-nums tabular-nums;
-}
-.dash-hero .unit { color: var(--muted); font-size: 13px; }
-.delta {
-  font-family: "JetBrains Mono", monospace; font-size: 11.5px; padding: 2px 7px;
-  border-radius: 4px; font-variant-numeric: tabular-nums;
-}
-.delta.up { color: var(--ok); background: rgba(97, 203, 124, 0.12); }
-.delta.down { color: var(--bad); background: var(--bad-soft); }
-
-.band {
-  display: flex; align-items: flex-end; gap: 2px; height: 96px;
-  border-bottom: 1px solid var(--rule-strong); margin-top: 16px;
-}
-.band span {
-  flex: 1 1 0; min-width: 0; min-height: 2px; background: rgba(159, 216, 255, 0.35);
-  transform-origin: bottom; cursor: pointer; border-radius: 1px 1px 0 0;
-  transition: height 360ms cubic-bezier(0.2, 0.7, 0.3, 1), background 150ms ease-out;
-  height: 2px;
-}
-.band span:hover { background: rgba(159, 216, 255, 0.72); }
-.band span.sel { background: var(--ice); }
-.band span.peak { background: var(--mint); }
-.band-caption {
-  display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 10px 0 0;
-  font-family: "JetBrains Mono", monospace; font-size: 11.5px; letter-spacing: 0.04em;
-  text-transform: uppercase; font-variant-numeric: tabular-nums; color: var(--muted);
-  max-width: none;
-}
-.band-caption b { color: var(--mint); font-weight: 500; }
-.band-caption .reading { flex-basis: 100%; color: var(--ice); }
-.band-caption .reading b { color: var(--ice); }
-
-.facts { border-bottom: 1px solid var(--rule); margin: 0; }
-.facts > div {
-  display: grid; grid-template-columns: 148px 1fr; gap: 3px 16px;
-  padding: 8px 0; border-top: 1px solid var(--rule);
-}
-.facts dt {
-  font-family: "Instrument Sans", sans-serif; font-size: 10.5px; font-weight: 500;
-  letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted); padding-top: 3px;
-}
-.facts dd { margin: 0; color: var(--ink); font-variant-numeric: tabular-nums; font-size: 14.5px; }
-#d-facts { margin-top: 4px; padding-bottom: 8px; }
-@media (max-width: 480px) { .facts > div { grid-template-columns: 1fr; } }
-
-/* ---- pull quote ---- */
-blockquote {
-  margin: 26px 0; padding: 2px 0 2px 18px; border-left: 2px solid var(--mint);
-  font-family: "Newsreader", Georgia, serif; font-style: italic; font-weight: 400;
-  font-size: 21px; line-height: 1.38; color: var(--ink); max-width: 34ch;
-}
-blockquote small {
-  display: block; margin-top: 7px; font-family: "Instrument Sans", sans-serif;
-  font-size: 12.5px; font-weight: 400; color: var(--muted); line-height: 1.5;
-}
-
-/* ---- links + footer ---- */
-.plinks { display: flex; flex-wrap: wrap; gap: 9px 22px; margin-top: 22px; align-items: center; }
-.plinks a { font-family: "Instrument Sans", sans-serif; font-weight: 600; font-size: 14.5px; text-decoration: none; }
-.plinks a:hover { text-decoration: underline; }
-.plinks span { color: var(--muted); font-size: 13px; }
-footer { padding-block: 32px 56px; font-size: 13px; color: var(--muted); }
-.legend { display: flex; flex-wrap: wrap; gap: 5px 22px; margin: 0 0 12px; }
-.key { display: inline-flex; align-items: center; gap: 7px; }
-.key i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
-.key.person i { background: var(--ice); }
-.key.data i { background: var(--mint); }
-footer p { max-width: 58ch; margin: 0; }
-
-@media (max-width: 560px) { .media-grid { gap: 12px; } .band { height: 82px; } }
 </style>
 </head>
 <body>
+<!-- type: software
+     deal: hero centred, nav nav-centre, close close-word, footer footer-dark, rhythm space,
+           buttons solid, mark initial, moment word-highlight (statement), ground topglow on the hero
+     The page is a stack of screens: the hero alone on the first, every section one or two. -->
 
-<canvas id="field" aria-hidden="true"></canvas>
-
-<div class="wrap">
-
-  <nav class="topbar">
-    <a class="id" href="#top">KaKE-567</a>
-    <span class="clock" id="clock" title="UTC — the instrument is running">UTC<b id="clk-t">--:--:--</b><span class="sep">·</span><b id="clk-d">--</b></span>
-    <span class="toplinks">
-      <a href="https://github.com/KaKE-567" target="_blank" rel="noopener">GitHub ↗</a>
-      <a href="https://t.me/Xx_KaKe_xX" target="_blank" rel="noopener">Telegram ↗</a>
-    </span>
-  </nav>
-
-  <header class="hero" id="top">
-    <p class="eyebrow"><b>KaKE-567</b> · Android · Systems</p>
-    <p class="sub rv">
-      A screen time monitor that idles at zero. A root backup app that restores
-      logins intact. Both run below.
-    </p>
-    <div class="cta-row rv" style="--d:120ms">
-      <a class="btn" href="#frosttime">Run the demos</a>
-      <a class="btn ghost" href="https://github.com/KaKE-567" target="_blank" rel="noopener">github.com/KaKE-567 ↗</a>
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">K</span>KaKE-567</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#frosttime">FrostTime</a></div>
+      <div class="nav__item"><a class="nav__link" href="#frostbackup">FrostBackup</a></div>
+      <div class="nav__item"><a class="nav__link" href="#detail">How it is built</a></div>
+      <div class="nav__item"><a class="nav__link" href="#contact">Contact</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="#contact">Get in touch</a>
     </div>
-  </header>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
 
-  <nav class="snav" aria-label="Sections">
-    <div class="snav-in">
-      <a href="#frosttime">FrostTime</a>
-      <a href="#frostbackup">FrostBackup</a>
-      <a href="#contact">Contact</a>
-      <span class="progress" id="sprogress" aria-hidden="true"></span>
-    </div>
-  </nav>
+<main id="top">
 
-  <section id="frosttime">
-    <p class="tick"><b>01</b> Flagship · Android</p>
-    <h2 class="rv">FrostTime</h2>
-    <p class="lede rv" style="--d:80ms">
-      A bare-metal screen time monitor for Android: no background service, no
-      accessibility listener, no cloud sync. It reads what the system already logged
-      when you open it, and idles at <b>0.0%</b> battery. <strong>Below is its
-      dashboard, running on this page.</strong>
-    </p>
-
-    <div class="demo rv" style="--d:140ms">
-      <div class="demo-bar">
-        <span class="tag">FrostTime · dashboard sim</span>
-        <span class="spacer"></span>
-        <div class="seg" id="range-seg" role="group" aria-label="Range">
-          <button type="button" class="on" data-r="0">Today</button>
-          <button type="button" data-r="1">Week</button>
-          <button type="button" data-r="2">Month</button>
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <a class="pill" href="#frosttime"><span>FrostTime 1.2.0</span><span class="muted">Read the release notes</span></a>
+        <h1 id="hero-h" aria-label="Android apps that idle at zero"><span class="ly-mark" aria-hidden="true"></span> Android apps that idle at zero</h1>
+        <p class="hero__lead" style="color:var(--p-ink)">A screen time monitor that reads Android's own log when you open it, and a root backup app that restores apps still signed in. The monitor costs 0.0% of battery.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="#contact">Get in touch</a>
+          <a class="btn btn--secondary" href="#frosttime">See FrostTime</a>
         </div>
       </div>
-      <div class="dash">
-        <div class="dash-hero">
-          <span class="big num" id="d-total" data-count="219" data-fmt="hm">0m</span>
-          <span class="unit">measured screen time</span>
-          <span class="delta up" id="d-delta">▼ 12% vs yesterday</span>
+      <div class="hero__window" data-fx="painterly-landscape" data-fx-seed="9" role="img" aria-label="The FrostTime dashboard: three hours thirty-nine minutes measured today, an hour band peaking at eight in the evening">
+        <div class="ly-piece d-win d-win--dark" aria-hidden="true">
+          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span><b>FrostTime</b> · today</span><span class="sp" style="flex:1"></span><span>Measured from the log</span></div>
+          <div class="ft-hero">
+            <div class="ft-main">
+              <div class="ft-read"><span class="n">3h 39m</span><span class="u">measured screen time</span></div>
+              <div class="ft-band">
+                <span style="height:2px"></span><span style="height:2px"></span><span style="height:2px"></span><span style="height:2px"></span>
+                <span style="height:2px"></span><span style="height:2px"></span><span style="height:4%"></span><span style="height:6%"></span>
+                <span style="height:20%"></span><span style="height:11%"></span><span style="height:8%"></span><span style="height:16%"></span>
+                <span style="height:32%"></span><span style="height:19%"></span><span style="height:12%"></span><span style="height:9%"></span>
+                <span style="height:14%"></span><span style="height:17%"></span><span style="height:23%"></span><span style="height:28%"></span>
+                <span class="is-peak" style="height:49%"></span><span style="height:43%"></span><span style="height:17%"></span><span style="height:9%"></span>
+              </div>
+              <div class="ft-axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div>
+            </div>
+          </div>
         </div>
-        <div class="band" id="band" role="img" aria-label="Hourly usage chart. Tap a column to read that hour."></div>
-        <p class="band-caption" id="band-cap">
-          <span>Measured <b id="bc-total">3h 39m</b></span>
-          <span>Peak hour <b id="bc-peak">20:00</b></span>
-          <span>Hours in use <b id="bc-used">18 / 24</b></span>
-          <span class="reading" id="bc-read" hidden></span>
-        </p>
-        <dl class="facts" id="d-facts">
-          <div><dt>Busiest hour</dt><dd id="d-busy">20:00 — 32m</dd></div>
-          <div><dt>Hours in use</dt><dd id="d-sit">18 hour-slots</dd></div>
-          <div><dt>Longest stretch</dt><dd id="d-long">1h 26m unbroken</dd></div>
-          <div><dt>After 10 pm</dt><dd id="d-late">8% of use</dd></div>
-        </dl>
       </div>
-      <p class="demo-note">
-        Switch the range and the day re-aggregates — the same rules the app's
-        SessionAccumulator applies, ported to JavaScript. Tap any hour column for that
-        hour's reading; tap again to release it.
-      </p>
-    </div>
+    </div></div>
+  </section>
 
-    <dl class="facts">
-      <div><dt>Platform</dt><dd>Android 8.0+ · Kotlin · Jetpack Compose, Material 3</dd></div>
-      <div><dt>Root</dt><dd>Optional, via libsu — Magisk / KernelSU / APatch</dd></div>
-      <div><dt>Shipped</dt><dd>v1.2.0 · eight releases · CI builds debug and signed release APKs on every push</dd></div>
-      <div><dt>Code</dt><dd><span class="num" data-count="4300" data-fmt="k">0</span> lines of Kotlin · <span class="num" data-count="18">0</span> JVM unit tests · Apache-2.0</dd></div>
-    </dl>
-
-    <p class="rv">
-      <strong>The core is two pure-Kotlin classes kept free of Android types</strong> so
-      the arithmetic runs in ordinary JVM tests. <em>SessionAccumulator</em> turns the
-      <code>UsageEvents</code> stream into per-app, per-hour foreground time;
-      <em>InsightCalculator</em> merges stretches into sittings — two opens within sixty
-      seconds are one sitting, the launcher is a pass-through rather than a destination,
-      and anything under fifteen seconds is a transition. Android's event constants are
-      passed in as plain ints because the class they live on cannot load in a JVM test.
-    </p>
-
-    <blockquote class="rv">
-      A record that twitches while you read it is worse than a still one.
-      <small>— HourBand.kt. The chart grows once, then never re-animates on the ten-second refresh.</small>
-    </blockquote>
-
-    <p class="rv">
-      Release hygiene is enforced rather than promised: a CI release without a real
-      keystore produces an unsigned APK instead of one silently signed with the debug
-      key, and unit tests run before any APK is built on every push.
-    </p>
-
-    <div class="plinks">
-      <a href="https://github.com/KaKE-567/FrostTime" target="_blank" rel="noopener">Repository →</a>
-      <a href="https://github.com/KaKE-567/FrostTime/releases" target="_blank" rel="noopener">Releases →</a>
-      <span>README covers every screen and the build steps.</span>
+  <section class="section" id="frosttime" aria-labelledby="frosttime-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="frosttime-h">The whole day, read from a log Android already keeps. <span class="muted">No service, no listener, no wake lock.</span></h2>
+        <p class="muted">Android records every foreground transition for its own use. FrostTime reads that stream when you open it, folds the events into sittings and draws the day. <a class="link" href="#detail">How the arithmetic is tested</a></p>
+      </div>
+      <div class="ui ft-app fill" role="img" aria-label="The FrostTime app: apps by time on the left, the selected app's day on the right">
+        <div class="ft-pane ft-pane--list">
+          <div class="ft-bar"><span class="ft-dots"><i></i><i></i><i></i></span><span class="ft-crumb">Today</span><span class="ft-sp"></span><span>18 hours in use</span></div>
+          <ul class="ft-list">
+            <li class="is-on"><span class="ft-mark" style="background:#d8b56a">IG</span><span><b>Instagram</b></span><time>52m</time></li>
+            <li><span class="ft-mark" style="background:#9fc7b8">YT</span><span><b>YouTube</b></span><time>44m</time></li>
+            <li><span class="ft-mark" style="background:#a9c4f0">WA</span><span><b>WhatsApp</b></span><time>38m</time></li>
+            <li><span class="ft-mark" style="background:#e0a58c">DC</span><span><b>Discord</b></span><time>31m</time></li>
+            <li><span class="ft-mark" style="background:#c8b6e8">RD</span><span><b>Reddit</b></span><time>27m</time></li>
+            <li><span class="ft-mark" style="background:#8fb3c4">CH</span><span><b>Chrome</b></span><time>19m</time></li>
+            <li><span class="ft-mark" style="background:#b8c49a">SP</span><span><b>Spotify</b></span><time>14m</time></li>
+          </ul>
+        </div>
+        <div class="ft-pane ft-pane--open">
+          <div class="ft-bar"><span class="ft-crumb">Instagram</span><span class="ft-sp"></span><span>Today, hour by hour</span></div>
+          <div class="ft-main">
+            <div class="ft-read"><span class="n">52m</span><span class="u">in 9 sittings · longest 14m</span></div>
+            <div class="ft-band">
+              <span style="height:2px"></span><span style="height:2px"></span><span style="height:2px"></span><span style="height:2px"></span>
+              <span style="height:2px"></span><span style="height:2px"></span><span style="height:2px"></span><span style="height:3%"></span>
+              <span style="height:12%"></span><span style="height:6%"></span><span style="height:4%"></span><span style="height:9%"></span>
+              <span style="height:18%"></span><span style="height:10%"></span><span style="height:7%"></span><span style="height:5%"></span>
+              <span style="height:8%"></span><span style="height:11%"></span><span style="height:15%"></span><span style="height:19%"></span>
+              <span style="height:34%"></span><span class="is-peak" style="height:41%"></span><span style="height:12%"></span><span style="height:6%"></span>
+            </div>
+            <div class="ft-axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div>
+            <div class="ft-facts">
+              <div><span>Busiest hour</span><b>21:00</b></div>
+              <div><span>Opens</span><b>34</b></div>
+              <div><span>After 22:00</span><b>8%</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section id="frostbackup">
-    <p class="tick"><b>02</b> Root · Android · GPL-3.0</p>
-    <h2 class="rv">FrostBackup</h2>
-    <p class="lede rv" style="--d:80ms">
-      A root backup app for Android that restores apps <strong>still logged in</strong>.
-      Most backups copy app data and break everything: Discord logs you out, WhatsApp
-      asks for the SMS code again. FrostBackup moves the three things Android actually
-      checks. <strong>Run the pipeline:</strong>
-    </p>
-
-    <div class="demo rv" style="--d:140ms">
-      <div class="demo-bar">
-        <span class="tag">FrostBackup · archive pipeline</span>
-        <span class="spacer"></span>
-        <span class="clock" style="border:0;padding:0;color:var(--muted)">AES-256-GCM · PBKDF2 65,536</span>
+  <section class="section" id="frostbackup" aria-labelledby="frostbackup-h">
+    <div class="wrap">
+      <div class="grid split">
+        <div class="span-5">
+          <h2 id="frostbackup-h">FrostBackup restores an app with its login intact.</h2>
+          <p class="t-lead">Most backups copy app data and break everything: Discord asks for the password again, WhatsApp wants the SMS code. A login is a device ID and a key the server was told to trust, and a wipe changes both. FrostBackup saves them and puts them back before the app first starts.</p>
+          <ul class="facts-list">
+            <li>SSAID re-injected from <code>settings_ssaid.xml</code></li>
+            <li>Keystore keys remapped to the new Linux UID</li>
+            <li>AES-256-GCM archive, PBKDF2 at 65,536 rounds</li>
+          </ul>
+          <a class="link" href="https://github.com/KaKE-567/FrostBackup">Read the source on GitHub</a>
+        </div>
+        <div class="frame frame--split span-6 start-7">
+          <div class="stage stage--fade-br">
+            <div class="at-rise to-edge" style="--w:440px;--ax:56px;--ay:56px" data-ui-loop>
+              <div class="ui ui-panel ui-term" data-ui="terminal-run">
+                <div class="ui-term__head">
+                  <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="ui-term__title">frostbackup</span>
+                  <span class="ui-meta">root</span>
+                  <span class="ui-spacer"></span>
+                  <span class="ui-chip ui-chip--plain ui-term__branch">Magisk</span>
+                </div>
+                <div class="ui-term__screen" data-term-screen>
+                  <div class="ui-term__track" data-term-track>
+                    <div class="ui-term__ln ui-term__cmd"><span class="ui-term__cwd">~</span><span class="ui-term__sig">#</span><span class="ui-term__typed" data-term-cmd>frostbackup backup com.discord</span></div>
+                    <div class="ui-term__ln ui-term__meter" data-term-out data-term-meter><span class="ui-term__bar" style="--p:1"><i></i></span><span class="ui-term__count" data-term-count>4 of 4 layers</span></div>
+                    <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">base.apk + 3 splits</span><span class="ui-term__n">92 MB</span><span class="ui-term__t">1.1s</span></div>
+                    <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">/data/data/com.discord</span><span class="ui-term__n">418 MB</span><span class="ui-term__t">6.4s</span></div>
+                    <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">ssaid</span><span class="ui-term__n">android_id</span><span class="ui-term__t">0.1s</span></div>
+                    <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">keystore/user_0</span><span class="ui-term__n">4 keys</span><span class="ui-term__t">0.3s</span></div>
+                    <div class="ui-term__ln ui-term__gap" data-term-out aria-hidden="true"></div>
+                    <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Archive</span><span class="ui-term__val">511 MB</span><span class="ui-term__dim">AES-256-GCM</span></div>
+                    <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Restore</span><span class="ui-term__val">signed in</span><span class="ui-term__dim">no login asked</span></div>
+                    <div class="ui-term__ln ui-term__done" data-term-out data-term-done><span class="ui-term__ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.4 2.4 4.6-5"/></svg></span><b>Restored</b><span class="ui-term__dim">in 8.1s</span></div>
+                    <div class="ui-term__ln ui-term__cmd" data-term-next><span class="ui-term__cwd">~</span><span class="ui-term__sig">#</span><span class="ui-term__typed"></span><i class="ui-term__caret" aria-hidden="true"></i></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="pipe">
-        <div class="pipe-tiers" id="tiers" role="group" aria-label="What to include">
-          <button type="button" class="tier on" data-k="apk">APK + splits</button>
-          <button type="button" class="tier on" data-k="data">app data</button>
-          <button type="button" class="tier on" data-k="ssaid">SSAID</button>
-          <button type="button" class="tier on" data-k="keystore">Keystore</button>
-        </div>
-        <div class="pipe-run">
-          <button type="button" id="pipe-go">Back up &amp; restore Discord</button>
-          <span class="status" id="pipe-status">ready</span>
-        </div>
-        <div class="pipe-log" id="pipe-log" aria-live="polite">
-          <div class="ln dim"><span class="st">·</span><span>Select the layers, then run. Turning one off shows what breaks.</span></div>
-        </div>
-        <div class="pipe-out">
-          <span>app state <b id="pipe-state">—</b></span>
-          <span>re-login <b id="pipe-login">—</b></span>
-          <span>archive <b id="pipe-size">—</b></span>
-        </div>
-      </div>
-      <p class="demo-note">
-        A simulation of the real pipeline, not the app itself. The rules it demonstrates
-        are the shipped ones: SSAID re-injection before first launch, Keystore alias and
-        UID remapping, then recursive chown and restorecon so the database opens.
-      </p>
-    </div>
-
-    <dl class="facts rv">
-      <div><dt>Platform</dt><dd>Android 8.0 – 17+ · Kotlin · Jetpack Compose, Material 3</dd></div>
-      <div><dt>Root</dt><dd>Magisk · KernelSU · APatch, through async root pipes</dd></div>
-      <div><dt>Shipped</dt><dd>v1.0.4 · six releases · <span class="num" data-count="221">0</span> downloads · GPL-3.0</dd></div>
-      <div><dt>Archive</dt><dd>AES-256-GCM, PBKDF2 at 65,536 iterations, key never leaves the device</dd></div>
-    </dl>
-
-    <p class="rv">
-      The insight is that an Android login is not just rows in a database. Servers bind a
-      session to the <strong>SSAID</strong> (the device's per-app Android ID), and apps
-      encrypt with keys in the <strong>system Keystore</strong> — both of which change on
-      a wipe. FrostBackup captures them at backup time and re-injects them before the app
-      first launches, then patches the Keystore aliases to the new Linux UID the package
-      manager assigned and heals SELinux contexts so SQLite stops returning permission
-      denials.
-    </p>
-
-    <blockquote class="rv">
-      The server believes it is talking to the same physical hardware.
-      <small>— how SSAID re-injection works. It is also the honest description of what the app does.</small>
-    </blockquote>
-
-    <p class="rv">
-      Also in the box: a dual-mode calls and SMS engine (SQLite extraction with
-      ContentProvider fallback, deduplicated on restore), direct Google Drive sync into
-      the app's private folder with resumable uploads, and storage to SD card or USB OTG.
-      GPL-3.0, and the whole thing builds from source with two Gradle commands.
-    </p>
-
-    <div class="plinks rv">
-      <a href="https://github.com/KaKE-567/FrostBackup" target="_blank" rel="noopener">Repository →</a>
-      <a href="https://github.com/KaKE-567/FrostBackup/releases" target="_blank" rel="noopener">Latest APK →</a>
-      <a href="https://kake-567.github.io/FrostBackup/" target="_blank" rel="noopener">Project site →</a>
     </div>
   </section>
 
-  <section id="contact">
-    <p class="tick">Contact</p>
-    <h2 class="rv">The code is the record</h2>
-    <p class="rv">
-      Everything above lives on GitHub — sources, releases, CI logs and unit tests
-      included. Look around; the history is part of the work. Telegram is the fastest
-      way to reach me.
-    </p>
-    <div class="cta-row" style="margin-top:18px">
-      <a class="btn" href="https://github.com/KaKE-567" target="_blank" rel="noopener">github.com/KaKE-567 ↗</a>
-      <a class="btn ghost" href="https://t.me/Xx_KaKe_xX" target="_blank" rel="noopener">Telegram · @Xx_KaKe_xX ↗</a>
+  <section class="section" id="detail" aria-labelledby="detail-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="detail-h">How FrostTime and FrostBackup are built. <span class="muted">Tests, release signing, and the three things a restore needs.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row span-4">
+            <h3>Reads events, not services</h3>
+            <p>The monitor holds no foreground service and no accessibility listener. Idle cost measured at 0.0% over a day.</p>
+            <div class="panel" data-fx="grain-gradient" data-fx-seed="12" data-fx-params='{"drift":0}'>
+              <div class="stage stage--fade-b">
+                <div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:48px;--ay-sm:20px" data-ui-loop>
+                  <div class="ui ui-panel ui-stat" data-ui="stat" data-from="0" data-to="0" data-suffix="%">
+                    <div class="ui-stat__head">
+                      <div class="ui-stat__top">
+                        <span class="ui-stat__label">Battery, app closed</span>
+                        <span class="ui-stat__range">24 hours</span>
+                      </div>
+                      <div class="ui-stat__line">
+                        <span class="ui-stat__num" data-stat-num>0.0%</span>
+                        <span class="ui-stat__sub">no service, no wake lock</span>
+                      </div>
+                    </div>
+                    <div class="ui-stat__chart">
+                      <svg class="ui-stat__svg" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+                        <path class="ui-stat__grid" d="M0 30.5H400M0 60.5H400M0 90.5H400"/>
+                        <path class="ui-stat__cover" fill-rule="evenodd" d=""/>
+                        <g class="ui-stat__bars"><rect rx="3" x="0" y="118" width="21.14" height="2"/><rect rx="3" x="29.14" y="118" width="21.14" height="2"/><rect rx="3" x="58.29" y="118" width="21.14" height="2"/><rect rx="3" x="87.43" y="118" width="21.14" height="2"/><rect rx="3" x="116.57" y="118" width="21.14" height="2"/><rect rx="3" x="145.71" y="118" width="21.14" height="2"/><rect rx="3" x="174.86" y="118" width="21.14" height="2"/><rect rx="3" x="204" y="118" width="21.14" height="2"/><rect rx="3" x="233.14" y="118" width="21.14" height="2"/><rect rx="3" x="262.29" y="118" width="21.14" height="2"/><rect rx="3" x="291.43" y="118" width="21.14" height="2"/><rect rx="3" x="320.57" y="118" width="21.14" height="2"/><rect rx="3" x="349.71" y="118" width="21.14" height="2"/><rect rx="3" x="378.86" y="118" width="21.14" height="2"/></g>
+                      </svg>
+                      <div class="ui-stat__axis" aria-hidden="true"><span>00:00</span><span>12:00</span><span>Now</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="card card--row span-4">
+            <h3>Restores what Android checks</h3>
+            <p>Three things tie a login to a phone. The archive carries all three, and the restore puts them back in order.</p>
+            <div class="panel" data-fx="grain-gradient" data-fx-seed="44" data-fx-params='{"drift":0}'>
+              <div class="stage stage--fade-b">
+                <div class="at-rise fit" style="--fit-max:340px;--ax:max(24px, 50% - 170px);--ay:48px;--ay-sm:20px">
+                  <div class="ui ui-panel ui-checks" data-ui="checklist">
+                    <div class="ui-checks__head">
+                      <div class="ui-title">Restore order</div>
+                      <span class="ui-spacer"></span>
+                      <div class="ui-meta" data-checks-count>2 of 5</div>
+                    </div>
+                    <div class="ui-checks__bar"><i data-checks-bar style="--k:0.4"></i></div>
+                    <ul class="ui-checks__list">
+                      <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Extract the APK and its splits</span></li>
+                      <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Write app data back</span></li>
+                      <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Inject the SSAID before first launch</span></li>
+                      <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Remap Keystore keys to the new UID</span></li>
+                      <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">chown and restorecon the context</span></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="card card--row span-4">
+            <h3>Ships without a debug key</h3>
+            <p>Every push runs the unit tests and builds both APKs. A release without a real keystore stays unsigned instead of quietly shipping with the debug key.</p>
+            <div class="panel" data-fx="grain-gradient" data-fx-seed="58" data-fx-params='{"drift":0}'>
+              <div class="stage stage--fade-b">
+                <div class="at-rise fit" style="--fit-max:420px;--ax:max(24px, 50% - 210px);--ay:48px;--ay-sm:20px" data-ui-loop>
+                  <div class="ui ui-panel ui-pipe" data-ui="pipeline-board">
+                    <div class="ui-pipe__head">
+                      <svg class="ui-icon ui-pipe__branch" viewBox="0 0 16 16" aria-hidden="true"><circle cx="4.5" cy="3.5" r="1.5"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="5" r="1.5"/><path d="M4.5 5v6M11.5 6.5c0 2.6-2.2 3.6-5.6 4.6"/></svg>
+                      <span class="ui-pipe__repo">KaKE-567/FrostTime</span><i class="ui-pipe__slash">/</i><code class="ui-pipe__ref">main</code>
+                      <span class="ui-spacer"></span>
+                      <span class="ui-chip ui-chip--ink ui-chip--live ui-pipe__chip" data-pipe-chip data-done="Passed">Running</span>
+                    </div>
+                    <ol class="ui-pipe__steps">
+                      <li class="ui-pipe__step is-done" data-step="checkout"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__tool" aria-hidden="true"><img src="assets/ui/icons/git.svg" alt=""></span><span class="ui-pipe__nm">Checkout</span></span><code class="ui-pipe__cmd">actions/checkout</code><span class="ui-pipe__time" data-time>3s</span><span class="ui-pipe__bar"><i></i></span></li>
+                      <li class="ui-pipe__step is-done" data-step="install"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__tool" aria-hidden="true"><img src="assets/ui/icons/git.svg" alt=""></span><span class="ui-pipe__nm">Unit tests</span></span><code class="ui-pipe__cmd">testDebugUnitTest</code><span class="ui-pipe__time" data-time>51s</span><span class="ui-pipe__bar"><i></i></span></li>
+                      <li class="ui-pipe__step is-run" data-step="test" style="--k:0.6"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__tool" aria-hidden="true"><img src="assets/ui/icons/git.svg" alt=""></span><span class="ui-pipe__nm">Debug APK</span></span><code class="ui-pipe__cmd">assembleDebug</code><span class="ui-pipe__time" data-time="1m 06s">40s</span><span class="ui-pipe__bar"><i></i></span></li>
+                      <li class="ui-pipe__step" data-step="build"><span class="ui-pipe__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-pipe__name"><span class="ui-pipe__tool" aria-hidden="true"><img src="assets/ui/icons/git.svg" alt=""></span><span class="ui-pipe__nm">Release APK</span></span><code class="ui-pipe__cmd">assembleRelease</code><span class="ui-pipe__time" data-time="1m 12s">Queued</span><span class="ui-pipe__bar"><i></i></span></li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
     </div>
   </section>
 
-  <footer>
-    <div class="legend">
-      <span class="key person"><i></i>Ice blue — a person's action</span>
-      <span class="key data"><i></i>Mint — what the instrument measured</span>
+  <section class="section statement" id="why" data-moment="word-highlight" aria-label="Why a login survives">
+    <div class="wrap">
+      <p class="t-label">Why a login survives</p>
+      <p class="mo-wh__text">A login is not a row in a database. It is a device ID and a key that the server was told to <strong>trust</strong>, and a wipe replaces both.</p>
     </div>
-    <p class="rv">The same rule FrostTime's theme enforces, applied to this page. One HTML file, no framework.</p>
-  </footer>
+  </section>
 
-</div>
+</main>
 
-<script>
-"use strict";
-var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head">
+        <h2 id="close-h">Get in touch</h2>
+        <p>Telegram is the fastest way to reach me. The code and every release are on GitHub.</p>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn--primary" href="https://t.me/Xx_KaKe_xX">Write on Telegram</a>
+        <a class="btn btn--secondary" href="https://github.com/KaKE-567">Open GitHub</a>
+      </div>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4">
+          <a class="footer__mark" href="#top" style="color:var(--ink);text-decoration:none">KaKE-567</a>
+          <p class="footer__lede">Android apps that run nothing in the background.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Work</h3><ul><li><a href="#frosttime">FrostTime</a></li><li><a href="#frostbackup">FrostBackup</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Code</h3><ul><li><a href="https://github.com/KaKE-567/FrostTime">FrostTime source</a></li><li><a href="https://github.com/KaKE-567/FrostBackup">FrostBackup source</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Releases</h3><ul><li><a href="https://github.com/KaKE-567/FrostTime/releases">FrostTime 1.2.0</a></li><li><a href="https://github.com/KaKE-567/FrostBackup/releases">FrostBackup 1.0.4</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Contact</h3><ul><li><a href="https://t.me/Xx_KaKe_xX">Telegram</a></li><li><a href="https://github.com/KaKE-567">GitHub</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 KaKE-567</span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
 
-/* ---- live background: a slow, pointer-lit field ---- */
-(function field() {
-  if (reduced) return;
-  var cv = document.getElementById("field");
-  if (!cv) return;
-  var ctx = cv.getContext("2d");
-  var W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
-  var px = 0.5, py = 0.35;        // pointer, normalized; eases toward the target
-  var tx = px, ty = py;
-  var motes = [];
-
-  function size() {
-    W = window.innerWidth; H = window.innerHeight;
-    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    var n = Math.min(46, Math.round(W * H / 26000));
-    motes = [];
-    for (var i = 0; i < n; i++) motes.push({
-      x: Math.random() * W, y: Math.random() * H,
-      r: 0.7 + Math.random() * 1.4,
-      vy: 2 + Math.random() * 6,
-      ph: Math.random() * Math.PI * 2,
-      a: 0.03 + Math.random() * 0.09
-    });
-  }
-
-  var start = performance.now();
-  function frame(now) {
-    var t = (now - start) / 1000;
-    px += (tx - px) * 0.045;
-    py += (ty - py) * 0.045;
-    ctx.clearRect(0, 0, W, H);
-
-    // two large soft lights: one fixed cool, one following the pointer
-    var g1 = ctx.createRadialGradient(W * 0.18, H * 0.12, 0, W * 0.18, H * 0.12, Math.max(W, H) * 0.75);
-    g1.addColorStop(0, "rgba(70, 120, 160, 0.20)");
-    g1.addColorStop(0.55, "rgba(40, 70, 100, 0.07)");
-    g1.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
-
-    var g2 = ctx.createRadialGradient(W * px, H * py, 0, W * px, H * py, Math.max(W, H) * 0.42);
-    g2.addColorStop(0, "rgba(159, 216, 255, 0.085)");
-    g2.addColorStop(0.5, "rgba(159, 216, 255, 0.025)");
-    g2.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
-
-    // fine drifting motes, brighter near the pointer
-    for (var i = 0; i < motes.length; i++) {
-      var m = motes[i];
-      var mx = m.x + Math.sin(t * 0.35 + m.ph) * 18;
-      var my = m.y;
-      var dx = mx - W * px, dy = my - H * py;
-      var near = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / (Math.max(W, H) * 0.45));
-      var a = m.a * (0.55 + near * 1.8);
-      ctx.beginPath(); ctx.arc(mx, my, m.r, 0, 6.2832);
-      ctx.fillStyle = "rgba(186, 212, 232," + a.toFixed(3) + ")";
-      ctx.fill();
-      m.y += m.vy * 0.016;
-      if (m.y > H + 6) { m.y = -6; m.x = Math.random() * W; }
-    }
-    requestAnimationFrame(frame);
-  }
-
-  window.addEventListener("pointermove", function (e) {
-    tx = e.clientX / window.innerWidth;
-    ty = e.clientY / window.innerHeight;
-  }, { passive: true });
-  window.addEventListener("resize", size);
-  size();
-  requestAnimationFrame(frame);
-})();
-
-/* ---- clock ---- */
-(function clock() {
-  var tEl = document.getElementById("clk-t"), dEl = document.getElementById("clk-d");
-  if (!tEl) return;
-  var days = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
-  function pad(n) { return (n < 10 ? "0" : "") + n; }
-  function tick() {
-    if (reduced) { tEl.textContent = "frozen"; return; }
-    var d = new Date();
-    tEl.textContent = pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + ":" + pad(d.getUTCSeconds());
-    dEl.textContent = days[d.getUTCDay()];
-  }
-  tick();
-  setInterval(tick, 1000);
-})();
-
-/* ---- section nav scroll spy ---- */
-(function spy() {
-  var links = Array.prototype.slice.call(document.querySelectorAll(".snav a"));
-  var pairs = links.map(function (a) {
-    return { a: a, sec: document.getElementById(a.getAttribute("href").slice(1)) };
-  }).filter(function (p) { return p.sec; });
-  function onScroll() {
-    var y = window.scrollY + 140, cur = null;
-    pairs.forEach(function (p) { if (p.sec.offsetTop <= y) cur = p; });
-    links.forEach(function (a) { a.classList.remove("on"); });
-    if (cur) cur.a.classList.add("on");
-  }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-})();
-
-/* ================= DEMO 1 · FrostTime dashboard ================= */
-(function dashboard() {
-  // 219 minutes over 18 used hours, peak at 20:00 — matches the 3h 39m headline.
-  var TODAY = [0,0,0,0,0,0,3,4,13,7,5,10,21,12,8,6,9,11,15,18,32,28,11,6];
-
-  // deterministic pseudo-random days, shaped like real ones (quiet overnight)
-  function makeDays(n, seed) {
-    var out = [], d, h;
-    var peakHour = [20, 12, 21][seed % 3];      // vary the shape between ranges
-    for (d = 0; d < n; d++) {
-      var day = [];
-      for (h = 0; h < 24; h++) {
-        var v = Math.abs(Math.sin((d + 1) * 12.9898 + (h + 1) * 78.233 + seed) * 43758.5453) % 1;
-        var awake = (h >= 7 && h <= 22);
-        var m = awake ? Math.round(4 + v * 30) : (h === 23 || h === 6 ? Math.round(v * 9) : 0);
-        var dist = Math.abs(h - peakHour);
-        if (dist <= 2) m += Math.round(16 * (1 - dist / 3));   // a real evening or lunch peak
-        day.push(m);
-      }
-      out.push(day);
-    }
-    return out;
-  }
-
-  var RANGES = [
-    { label: "today", days: [TODAY], compare: ["▼ 12% vs yesterday", "up"] },
-    { label: "this week", days: makeDays(7, 11), compare: ["▲ 4% vs last week", "down"] },
-    { label: "this month", days: makeDays(30, 23), compare: ["▼ 6% vs last month", "up"] }
-  ];
-
-  var band = document.getElementById("band");
-  var bcTotal = document.getElementById("bc-total");
-  var bcPeak = document.getElementById("bc-peak");
-  var bcUsed = document.getElementById("bc-used");
-  var bcRead = document.getElementById("bc-read");
-  var dTotal = document.getElementById("d-total");
-  var dDelta = document.getElementById("d-delta");
-  var dBusy = document.getElementById("d-busy");
-  var dSit = document.getElementById("d-sit");
-  var dLong = document.getElementById("d-long");
-  var dLate = document.getElementById("d-late");
-
-  var cur = 0, sel = -1, cols = [];
-
-  function fmt(mins) {
-    var m = Math.round(mins), h = Math.floor(m / 60);
-    return h > 0 ? h + "h " + (m % 60) + "m" : m + "m";
-  }
-  function hh(h) { return (h < 10 ? "0" : "") + h + ":00"; }
-
-  function aggregate(range) {
-    var hourly = [], h, i, total = 0;
-    for (h = 0; h < 24; h++) hourly.push(0);
-    range.days.forEach(function (day) {
-      for (h = 0; h < 24; h++) { hourly[h] += day[h]; total += day[h]; }
-    });
-    var avg = hourly.map(function (v) { return v / range.days.length; });
-    return { avg: avg, total: total, perDay: total / range.days.length };
-  }
-
-  function peakOf(avg) {
-    var p = 0;
-    for (var h = 1; h < 24; h++) if (avg[h] > avg[p]) p = h;
-    return p;
-  }
-
-  // sits: mirror InsightCalculator's merge rule on the hourly series
-  function sittings(avg) {
-    var count = 0, longest = 0, run = 0, late = 0, total = 0;
-    avg.forEach(function (m, h) {
-      total += m;
-      if (h >= 22) late += m;
-      if (m >= 1) { count++; run += m; if (run > longest) longest = run; }
-      else { run = 0; }
-    });
-    return { count: count, longest: longest, latePct: total > 0 ? Math.round(late / total * 100) : 0 };
-  }
-
-  function render(ri) {
-    var range = RANGES[ri], agg = aggregate(range), peak = peakOf(agg.avg);
-    var maxV = Math.max.apply(null, agg.avg) || 1;
-    var used = agg.avg.filter(function (m) { return m >= 1; }).length;
-    var s = sittings(agg.avg);
-
-    sel = -1;
-    bcRead.hidden = true;
-    bcRead.textContent = "";
-
-    cols.forEach(function (col, h) {
-      var pct = Math.max(2, Math.round(agg.avg[h] / maxV * 100));
-      col.style.height = pct + "%";
-      col.classList.remove("sel");
-      col.classList.toggle("peak", h === peak);
-      col.setAttribute("aria-label", hh(h) + " — " + fmt(agg.avg[h]));
-    });
-
-    bcTotal.textContent = fmt(agg.perDay);
-    bcPeak.textContent = hh(peak);
-    bcUsed.textContent = used + " / 24";
-    dTotal.textContent = fmt(agg.perDay);
-    dDelta.textContent = range.compare[0];
-    dDelta.className = "delta " + range.compare[1];
-    dBusy.textContent = hh(peak) + " — " + fmt(agg.avg[peak]);
-    dSit.textContent = s.count + " hour-slots in use";
-    dLong.textContent = fmt(s.longest) + " unbroken";
-    dLate.textContent = s.latePct + "% of use";
-  }
-
-  for (var h = 0; h < 24; h++) {
-    (function (hour) {
-      var col = document.createElement("span");
-      col.addEventListener("click", function () {
-        var agg = aggregate(RANGES[cur]), peak = peakOf(agg.avg), m = agg.avg[hour];
-        if (sel === hour) {
-          this.classList.remove("sel");
-          sel = -1;
-          bcRead.hidden = true;
-          bcRead.textContent = "";
-          return;
-        }
-        if (sel >= 0) cols[sel].classList.remove("sel");
-        sel = hour;
-        this.classList.add("sel");
-        bcRead.hidden = false;
-        bcRead.textContent = m >= 1
-          ? hh(hour) + " — " + fmt(m) + (hour === peak ? " · peak hour" : "")
-          : hh(hour) + " — the screen was off";
-      });
-      band.appendChild(col);
-      cols.push(col);
-    })(h);
-  }
-
-  document.getElementById("range-seg").addEventListener("click", function (e) {
-    var b = e.target.closest("button");
-    if (!b) return;
-    Array.prototype.forEach.call(this.querySelectorAll("button"), function (x) {
-      x.classList.remove("on");
-    });
-    b.classList.add("on");
-    cur = Number(b.dataset.r);
-    render(cur);
-  });
-
-  render(0);
-})();
-
-
-/* ================= DEMO 2 · FrostBackup pipeline =================
-   The demo's job is to show WHY each layer exists. Turn one off and the
-   restore fails the way it really fails, in the order it really fails. */
-(function frostbackup() {
-  var tiers = document.getElementById("tiers");
-  var go = document.getElementById("pipe-go");
-  var logEl = document.getElementById("pipe-log");
-  var statusEl = document.getElementById("pipe-status");
-  var stateEl = document.getElementById("pipe-state");
-  var loginEl = document.getElementById("pipe-login");
-  var sizeEl = document.getElementById("pipe-size");
-  var on = { apk: true, data: true, ssaid: true, keystore: true };
-  var running = false;
-
-  tiers.addEventListener("click", function (e) {
-    var b = e.target.closest(".tier");
-    if (!b || running) return;
-    on[b.dataset.k] = !on[b.dataset.k];
-    b.classList.toggle("on", on[b.dataset.k]);
-    reset();
-  });
-
-  function clear() { logEl.innerHTML = ""; }
-  function line(kind, text) {
-    var d = document.createElement("div");
-    d.className = "ln " + kind;
-    d.innerHTML = '<span class="st">' + (kind === "ok" ? "✓" : kind === "no" ? "✕" : "·") + "</span><span>" + text + "</span>";
-    logEl.appendChild(d);
-    logEl.scrollTop = logEl.scrollHeight;
-  }
-  function reset() {
-    clear();
-    line("dim", "ready — " + count() + " of 4 layers selected");
-    statusEl.textContent = "ready";
-    stateEl.textContent = "—";
-    loginEl.textContent = "—";
-    loginEl.className = "";
-    sizeEl.textContent = size();          // preview the archive as you toggle
-  }
-  function count() {
-    return ["apk", "data", "ssaid", "keystore"].filter(function (k) { return on[k]; }).length;
-  }
-
-  // the archive size grows with the layers; keystore and ssaid are small but critical
-  function size() {
-    var mb = (on.apk ? 92 : 0) + (on.data ? 418 : 0) + (on.ssaid ? 0.02 : 0) + (on.keystore ? 0.6 : 0);
-    return mb < 1 ? Math.round(mb * 1000) + " KB" : Math.round(mb) + " MB";
-  }
-
-  var steps = [
-    { t: 0,    f: function () { line("dim", "resolving target app · dumpsys package com.discord"); } },
-    { t: 420,  f: function () {
-        if (!on.apk) { line("no", "no APK in the archive — nothing to install"); return "fail"; }
-        line("ok", "APK + splits extracted · base + 3 config splits");
-      } },
-    { t: 840,  f: function () {
-        if (!on.data) { line("no", "/data/data missing — app installs at factory state"); return "fail"; }
-        line("ok", "app data restored · 418 MB, 1,204 files");
-      } },
-    { t: 1260, f: function () {
-        if (!on.ssaid) { line("no", "SSAID not restored — Android assigns a new ID; server rejects the session"); return "nologin"; }
-        line("ok", "SSAID re-injected from settings_ssaid.xml, before first launch");
-      } },
-    { t: 1680, f: function () {
-        if (!on.keystore) { line("no", "Keystore keys absent — auth tokens decrypt to nothing"); return "nologin"; }
-        line("ok", "Keystore aliases remapped to the new Linux UID");
-      } },
-    { t: 2100, f: function () {
-        if (on.keystore) line("ok", "chown -R + restorecon -R · no permission denials");
-        else line("dim", "contexts left as found");
-      } },
-    { t: 2520, f: function () {
-        line("dim", "writing encrypted archive · AES-256-GCM, PBKDF2 65,536");
-      } }
-  ];
-
-  function finish(outcome) {
-    running = false;
-    go.disabled = false;
-    sizeEl.textContent = size();
-    if (outcome === "ok") {
-      statusEl.textContent = "restored";
-      stateEl.textContent = "logged in";
-      loginEl.textContent = "not required";
-      loginEl.className = "";
-      line("big", "Discord launches already signed in.");
-    } else if (outcome === "nologin") {
-      statusEl.textContent = "restored · signed out";
-      stateEl.textContent = "installed";
-      loginEl.textContent = "required";
-      loginEl.className = "bad";
-      line("big", "Discord launches and asks for the login again.");
-    } else {
-      statusEl.textContent = "restore failed";
-      stateEl.textContent = "incomplete";
-      loginEl.textContent = "—";
-      loginEl.className = "bad";
-      line("big", "The app never reaches a usable state.");
-    }
-  }
-
-  go.addEventListener("click", function () {
-    if (running) return;
-    running = true;
-    go.disabled = true;
-    clear();
-    statusEl.textContent = "running";
-    stateEl.textContent = "—";
-    loginEl.textContent = "—";
-    loginEl.className = "";
-    sizeEl.textContent = "—";
-
-    var failEarly = null;
-    steps.forEach(function (s) {
-      setTimeout(function () {
-        if (failEarly) return;
-        var r = s.f();
-        if (r === "fail") failEarly = "fail";
-        if (r === "nologin") failEarly = "nologin";
-      }, reduced ? 0 : s.t);
-    });
-    setTimeout(function () {
-      finish(failEarly || "ok");
-    }, reduced ? 0 : 2900);
-  });
-
-  reset();
-})();
-
-
-/* ---- scroll choreography ----
-   Reveals start from a visible state in the CSS sense: without JS, or with
-   reduced motion, nothing is ever hidden. The observer only adds .in. */
-(function choreography() {
-  var progress = document.getElementById("sprogress");
-  var items = Array.prototype.slice.call(document.querySelectorAll(".rv"));
-  var counters = Array.prototype.slice.call(document.querySelectorAll(".num[data-count]"));
-  var demos = Array.prototype.slice.call(document.querySelectorAll(".demo"));
-
-  // counters: tick from 0 to target when first shown; formats: plain, k, hm
-  function fmtN(n, f) {
-    if (f === "k") return n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, "") + "k" : String(n);
-    if (f === "hm") {
-      var h = Math.floor(n / 60);
-      return h > 0 ? h + "h " + (n % 60) + "m" : n + "m";
-    }
-    return n.toLocaleString("en-US");
-  }
-  function runCounter(el) {
-    var target = parseInt(el.dataset.count, 10), f = el.dataset.fmt || "";
-    el.dataset.countered = "1";
-    if (reduced) { el.textContent = fmtN(target, f); return; }
-    var t0 = performance.now(), DUR = 900;
-    function step(now) {
-      var k = Math.min(1, (now - t0) / DUR);
-      var eased = 1 - Math.pow(1 - k, 3);          // ease-out cubic
-      el.textContent = fmtN(Math.round(target * eased), f);
-      if (k < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }
-
-  if (!("IntersectionObserver" in window) || reduced) {
-    items.forEach(function (el) { el.classList.add("in"); });
-    counters.forEach(function (el) { el.textContent = fmtN(parseInt(el.dataset.count, 10), el.dataset.fmt || ""); });
-    if (progress) progress.style.width = "100%";
-    return;
-  }
-
-  var seen = new WeakSet();
-  function triggerCounters(root) {
-    var list = [];
-    if (root.matches && root.matches(".num[data-count]")) list.push(root);
-    if (root.querySelectorAll) {
-      list = list.concat(Array.prototype.slice.call(root.querySelectorAll(".num[data-count]")));
-    }
-    list.forEach(function (el) {
-      if (seen.has(el)) return;
-      seen.add(el);
-      runCounter(el);
-    });
-  }
-
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      e.target.classList.add("in");
-      triggerCounters(e.target);        // counters inside a revealed block tick too
-      io.unobserve(e.target);
-    });
-  }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
-
-  items.forEach(function (el) { io.observe(el); });
-  // counters that are not inside any .rv block still get their own observer
-  counters.forEach(function (el) {
-    var parentRv = el.closest ? el.closest(".rv") : null;
-    if (!parentRv) io.observe(el);
-  });
-
-  // scroll progress hairline
-  var ticking = false;
-  function onScroll() {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(function () {
-      ticking = false;
-      var doc = document.documentElement;
-      var max = doc.scrollHeight - window.innerHeight;
-      var f = max > 0 ? window.scrollY / max : 1;
-      if (progress) progress.style.width = (f * 100).toFixed(2) + "%";
-      // gentle parallax: demos drift up slightly as they cross the viewport
-      demos.forEach(function (d) {
-        var r = d.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > window.innerHeight) return;
-        var mid = (r.top + r.bottom) / 2 - window.innerHeight / 2;
-        var shift = Math.max(-8, Math.min(8, mid * 0.02));
-        d.style.transform = "translateY(" + shift.toFixed(2) + "px)";
-      });
-    });
-  }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-})();
-
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script type="module">
+  // the fragments are pasted into the page, so they only need their behaviour started;
+  // system.js does this itself, this is the belt to its braces for a fragment inside a loop
+  import ui from './assets/ui/ui.js';
+  ui.startAll(document);
 </script>
 </body>
 </html>
