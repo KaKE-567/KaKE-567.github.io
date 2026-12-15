@@ -5,396 +5,460 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KaKE-567</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="Developer portfolio for KaKE-567: FrostTime, a zero-drain Android screen time monitor written in Kotlin and Jetpack Compose; Python-generated vertical videos with a rigged 2D character and fully synthesized sound; and a paper-trading desk of assistant skills with a hard risk gate. One dark, instrument-style page; every link points to GitHub.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap">
+<meta name="claude:search" content="Developer portfolio for KaKE-567 with live demos: a FrostTime dashboard simulation with a range switcher and tappable hour chart, a paper-trading risk gate you can try to trip, and a scrubbable filmstrip of a code-rendered bite animation. Dark instrument styling; all links point to GitHub.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 
 <style>
 /* ---------------------------------------------------------------------------
-   KaKE-567 · developer portfolio
-   Layout concept: a single-scroll instrument panel. Sections are separated by
-   hairline rules and tick-labels, the way FrostTime's console reads — no card
-   grids. Colour is semantic, taken from the app's shipped theme: ice blue is a
-   person's action (links, buttons), mint is what the instrument measured.
-   Dark-only on purpose: the subject app ships no light mode either.
+   KaKE-567 · developer portfolio, v3 — "run the work"
+   Concept: three live demos, not screenshots. A dashboard you switch ranges
+   on, a risk gate you can trip, a filmstrip you can scrub. Chrome is the
+   console theme FrostTime ships: graphite, hairline rules, tabular figures.
+   Ice blue = a person's action; mint = what the instrument measured.
+   Background is a slow, pointer-lit field — quiet, never a toy.
 --------------------------------------------------------------------------- */
 :root {
-  --bg:          #10161E;   /* Paper3 — the deep well */
-  --raised:      #1B2530;   /* Paper */
-  --raised-2:    #243040;   /* Paper2 */
+  --bg:          #0E141B;
+  --raised:      #171F29;
+  --raised-2:    #202B37;
+  --well:        #0A0F15;
   --ink:         #E9F0F6;
   --ink-dim:     #C0CDD8;
-  --muted:       #9FB1BF;
-  --rule:        #3A4A58;
-  --rule-strong: #54677A;
-  --ice:         #9FD8FF;   /* a person's action */
+  --muted:       #93A6B5;
+  --rule:        #2E3B47;
+  --rule-strong: #46586A;
+  --ice:         #9FD8FF;
   --ice-ink:     #06131E;
-  --mint:        #7EE3C3;   /* what the instrument measured */
+  --ice-soft:    rgba(159, 216, 255, 0.12);
+  --mint:        #7EE3C3;
+  --mint-soft:   rgba(126, 227, 195, 0.12);
+  --ok:          #61CB7C;
+  --bad:         #F68067;
+  --bad-soft:    rgba(246, 128, 103, 0.12);
   color-scheme: dark;
 }
-
 * { box-sizing: border-box; }
-
+html { scroll-behavior: smooth; scroll-padding-top: 56px; }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
   font-family: "Outfit", "Segoe UI", system-ui, sans-serif;
   font-size: 16.5px;
-  line-height: 1.65;
+  line-height: 1.62;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-font-smoothing: antialiased;
 }
-
-.wrap {
-  max-width: 880px;
-  margin: 0 auto;
-}
-
-h1, h2, h3 { font-family: "Space Grotesk", "Outfit", sans-serif; }
-
+.wrap { max-width: 860px; margin: 0 auto; }
+h1, h2, h3 { font-family: "Space Grotesk", "Outfit", sans-serif; text-wrap: balance; }
 p { max-width: 65ch; }
-
 a { color: var(--ice); }
+code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.86em; color: var(--ink); }
+:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; border-radius: 3px; }
 
-/* ---- live frost field (canvas, behind everything) ---- */
-#frost {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  display: block;
-  width: 100%;
-  height: 100%;
+/* ---- live background: pointer-lit field, very quiet ---- */
+#field {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  width: 100%; height: 100%;
 }
-@media (prefers-reduced-motion: reduce) {
-  #frost { display: none; }
-  body { background: linear-gradient(180deg, #0D1219 0%, #131C26 55%, #0F151D 100%); }
+body::after {                       /* fine grain, keeps the dark from banding */
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  opacity: 0.035; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>");
 }
+.wrap, .snav { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { #field { display: none; } }
 
-/* ---- top bar ---- */
+/* ---- topbar ---- */
 .topbar {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding-block: 22px 0;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding-block: 18px 0;
 }
 .topbar .id {
-  font-family: "Space Grotesk", sans-serif;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--ink);
-  text-decoration: none;
+  font-family: "Space Grotesk", sans-serif; font-weight: 600;
+  color: var(--ink); text-decoration: none; letter-spacing: 0.01em;
 }
+.topbar > a:last-child { font-size: 14.5px; text-decoration: none; }
+.topbar > a:last-child:hover { text-decoration: underline; }
+.clock {
+  font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums;
+  font-size: 12px; color: var(--muted); border: 1px solid var(--rule);
+  border-radius: 5px; padding: 3px 9px; white-space: nowrap;
+}
+.clock b { color: var(--mint); font-weight: 500; }
+.clock .sep { color: var(--rule-strong); margin-inline: 5px; }
+@media (max-width: 420px) { .clock { display: none; } }
 
 /* ---- hero ---- */
-.hero { padding-block: clamp(48px, 9vw, 96px) 64px; }
+.hero { padding-block: clamp(40px, 8vw, 76px) 48px; }
 .eyebrow {
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin: 0 0 18px;
+  font-family: "Space Grotesk", sans-serif; font-size: 11.5px; font-weight: 500;
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin: 0 0 16px;
 }
 .eyebrow b { color: var(--mint); font-weight: 500; }
 .hero h1 {
-  font-size: clamp(38px, 7.5vw, 68px);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.06;
-  margin: 0 0 20px;
-  text-wrap: balance;
-  max-width: 14ch;
+  font-size: clamp(34px, 7vw, 60px); font-weight: 700; letter-spacing: -0.028em;
+  line-height: 1.05; margin: 0 0 18px; max-width: 15ch;
 }
-.hero .sub {
-  font-size: 18.5px;
-  color: var(--ink-dim);
-  margin: 0 0 30px;
-  max-width: 56ch;
+.hero h1 .cursor {
+  display: inline-block; width: 0.5ch; height: 0.9em; background: var(--ice);
+  margin-left: 0.1em; vertical-align: -0.06em; animation: blink 1.15s steps(1) infinite;
 }
-.cta-row { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
-
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hero h1 .cursor { animation: none; } }
+.hero .sub { font-size: 17.5px; color: var(--ink-dim); margin: 0 0 26px; max-width: 54ch; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
 .btn {
-  display: inline-block;
-  background: var(--ice);
-  color: var(--ice-ink);
-  font-family: "Space Grotesk", sans-serif;
-  font-weight: 600;
-  font-size: 15px;
-  text-decoration: none;
-  padding: 10px 22px;
-  border-radius: 6px;
-  border: 1px solid var(--ice);
+  display: inline-block; background: var(--ice); color: var(--ice-ink);
+  font-family: "Space Grotesk", sans-serif; font-weight: 600; font-size: 14.5px;
+  text-decoration: none; padding: 10px 20px; border-radius: 6px; border: 1px solid var(--ice);
+  transition: background 140ms ease-out, transform 120ms ease-out;
 }
 .btn:hover { background: #BDE4FF; }
-.btn.ghost {
-  background: transparent;
-  color: var(--ice);
-}
-.btn.ghost:hover { background: rgba(159, 216, 255, 0.1); }
+.btn:active { transform: translateY(1px); }
+.btn.ghost { background: transparent; color: var(--ice); }
+.btn.ghost:hover { background: var(--ice-soft); }
 
-/* ---- the hourly band (ported from FrostTime's HourBand) ---- */
-.band-block { margin-top: 56px; }
-.band {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 96px;
-  border-bottom: 1px solid var(--rule-strong);
-  touch-action: manipulation;
+/* ---- sticky section nav ---- */
+.snav {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  background: rgba(14, 20, 27, 0.9);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1); backdrop-filter: blur(12px) saturate(1.1);
+  border-bottom: 1px solid var(--rule);
 }
-.band span {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 2px;
-  height: var(--h, 2px);
-  background: rgba(159, 216, 255, 0.38); /* a used hour: cool blue */
-  transform-origin: bottom;
-  animation: grow 620ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
-  animation-delay: calc(var(--i) * 22ms);
-  transition: background 160ms ease-out, height 200ms cubic-bezier(0.2, 0.7, 0.3, 1);
-  cursor: pointer;
+body::before {                      /* paints the safe-area strip above the sticky bar */
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 30; background: var(--bg);
 }
-.band span:active { background: var(--ice); }
-.band span.sel { background: var(--ice) !important; }
-.band span.peak { background: var(--mint); }
-@keyframes grow { from { transform: scaleY(0); } }
-.band-caption {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 22px;
-  margin-top: 10px;
-  font-size: 12.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
+.snav-in {
+  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none;
+  max-width: 860px; margin: 0 auto;
 }
-.band-caption b { color: var(--mint); font-weight: 500; }
-.band-caption .reading { min-height: 1.2em; }
-.band-caption .reading b { color: var(--ice); }
+.snav-in::-webkit-scrollbar { display: none; }
+.snav a {
+  flex: 0 0 auto; padding: 10px 12px; font-size: 13px; font-weight: 500;
+  color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent;
+  font-family: "Space Grotesk", sans-serif; letter-spacing: 0.02em;
+  transition: color 130ms ease-out;
+}
+.snav a.on { color: var(--ink); border-bottom-color: var(--mint); }
+.snav a:hover { color: var(--ink); }
 
 /* ---- sections ---- */
-section {
-  border-top: 1px solid var(--rule);
-  padding-block: 56px 64px;
-}
+section { padding-block: 48px 56px; border-bottom: 1px solid var(--rule); }
+section:last-of-type { border-bottom: 0; }
 .tick {
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin: 0 0 14px;
+  font-family: "Space Grotesk", sans-serif; font-size: 11px; font-weight: 500;
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px;
 }
-.tick b { color: var(--mint); font-weight: 600; margin-right: 10px; }
+.tick b { color: var(--mint); font-weight: 600; margin-right: 9px; }
 section h2 {
-  font-size: clamp(28px, 5vw, 40px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  margin: 0 0 10px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
+  font-size: clamp(25px, 4.6vw, 36px); font-weight: 700; letter-spacing: -0.022em;
+  line-height: 1.12; margin: 0 0 10px;
 }
-section h2 img { width: 40px; height: 40px; border-radius: 8px; }
-.lede { font-size: 18px; color: var(--ink-dim); margin: 0 0 26px; max-width: 60ch; }
+.lede { font-size: 17px; color: var(--ink-dim); margin: 0 0 22px; max-width: 60ch; }
 .lede b { color: var(--mint); font-weight: 500; font-variant-numeric: tabular-nums; }
-section p { color: var(--ink-dim); margin: 0 0 18px; }
+.lede strong { color: var(--ink); font-weight: 500; }
+section p { color: var(--ink-dim); margin: 0 0 16px; }
 section p strong { color: var(--ink); font-weight: 500; }
 
-/* ---- facts: tabular reading rows ---- */
-.facts { margin: 30px 0 30px; border-bottom: 1px solid var(--rule); }
+/* ---- demo chrome ---- */
+.demo {
+  border: 1px solid var(--rule-strong); border-radius: 10px;
+  background: var(--well); overflow: hidden; margin-block: 24px;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 18px 40px -28px rgba(0,0,0,0.9);
+}
+.demo-bar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 9px 13px; border-bottom: 1px solid var(--rule); background: var(--raised);
+}
+.demo-bar .tag {
+  font-family: "JetBrains Mono", monospace; font-size: 10.5px; letter-spacing: 0.09em;
+  color: var(--mint); text-transform: uppercase;
+}
+.demo-bar .spacer { flex: 1; }
+.demo-note {
+  padding: 10px 13px; border-top: 1px solid var(--rule);
+  font-size: 12.5px; color: var(--muted); line-height: 1.55; max-width: none;
+}
+
+/* ---- range switcher ---- */
+.seg { display: inline-flex; border: 1px solid var(--rule-strong); border-radius: 7px; overflow: hidden; }
+.seg button {
+  appearance: none; border: 0; background: transparent; color: var(--muted);
+  font-family: "Space Grotesk", sans-serif; font-size: 12.5px; font-weight: 600;
+  padding: 5px 13px; cursor: pointer; border-right: 1px solid var(--rule);
+  transition: background 130ms ease-out, color 130ms ease-out;
+}
+.seg button:last-child { border-right: 0; }
+.seg button.on { background: var(--ice); color: var(--ice-ink); }
+.seg button:not(.on):hover { color: var(--ink); background: var(--ice-soft); }
+
+/* ---- demo 1: dashboard ---- */
+.dash { padding: 18px 14px 4px; }
+.dash-hero { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.dash-hero .big {
+  font-family: "Outfit", sans-serif; font-weight: 300; letter-spacing: -0.035em;
+  font-size: clamp(42px, 10vw, 64px); line-height: 1; font-variant-numeric: tabular-nums;
+}
+.dash-hero .unit { color: var(--muted); font-size: 13px; }
+.delta {
+  font-family: "JetBrains Mono", monospace; font-size: 11.5px; padding: 2px 7px;
+  border-radius: 4px; font-variant-numeric: tabular-nums;
+}
+.delta.up { color: var(--ok); background: rgba(97, 203, 124, 0.12); }
+.delta.down { color: var(--bad); background: var(--bad-soft); }
+
+.band {
+  display: flex; align-items: flex-end; gap: 2px; height: 96px;
+  border-bottom: 1px solid var(--rule-strong); margin-top: 16px;
+}
+.band span {
+  flex: 1 1 0; min-width: 0; min-height: 2px; background: rgba(159, 216, 255, 0.35);
+  transform-origin: bottom; cursor: pointer; border-radius: 1px 1px 0 0;
+  transition: height 360ms cubic-bezier(0.2, 0.7, 0.3, 1), background 150ms ease-out;
+  height: 2px;
+}
+.band span:hover { background: rgba(159, 216, 255, 0.72); }
+.band span.sel { background: var(--ice); }
+.band span.peak { background: var(--mint); }
+.band-caption {
+  display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 10px 0 0;
+  font-family: "JetBrains Mono", monospace; font-size: 11.5px; letter-spacing: 0.04em;
+  text-transform: uppercase; font-variant-numeric: tabular-nums; color: var(--muted);
+  max-width: none;
+}
+.band-caption b { color: var(--mint); font-weight: 500; }
+.band-caption .reading { flex-basis: 100%; color: var(--ice); }
+.band-caption .reading b { color: var(--ice); }
+
+.facts { border-bottom: 1px solid var(--rule); margin: 0; }
 .facts > div {
-  display: grid;
-  grid-template-columns: 150px 1fr;
-  gap: 4px 20px;
-  padding: 9px 0;
-  border-top: 1px solid var(--rule);
+  display: grid; grid-template-columns: 148px 1fr; gap: 3px 16px;
+  padding: 8px 0; border-top: 1px solid var(--rule);
 }
 .facts dt {
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-  padding-top: 3px;
+  font-family: "Space Grotesk", sans-serif; font-size: 10.5px; font-weight: 500;
+  letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted); padding-top: 3px;
 }
-.facts dd {
-  margin: 0;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
+.facts dd { margin: 0; color: var(--ink); font-variant-numeric: tabular-nums; font-size: 14.5px; }
+#d-facts { margin-top: 4px; padding-bottom: 8px; }
+@media (max-width: 480px) { .facts > div { grid-template-columns: 1fr; } }
+
+/* ---- demo 2: risk gate ---- */
+.gate { display: grid; grid-template-columns: 1fr 1fr; }
+@media (max-width: 660px) { .gate { grid-template-columns: 1fr; } }
+.gate form {
+  padding: 14px 13px; display: grid; grid-template-columns: 1fr 1fr; gap: 11px;
+  border-right: 1px solid var(--rule);
 }
-@media (max-width: 480px) {
-  .facts > div { grid-template-columns: 1fr; padding: 8px 0; }
+@media (max-width: 660px) { .gate form { border-right: 0; border-bottom: 1px solid var(--rule); } }
+.gate label {
+  display: grid; gap: 4px; font-family: "Space Grotesk", sans-serif;
+  font-size: 10.5px; font-weight: 500; letter-spacing: 0.11em;
+  text-transform: uppercase; color: var(--muted);
 }
+.gate label.wide { grid-column: 1 / -1; }
+.gate input, .gate select {
+  appearance: none; background: var(--raised); border: 1px solid var(--rule-strong);
+  border-radius: 6px; color: var(--ink); font-family: "JetBrains Mono", monospace;
+  font-size: 13px; padding: 7px 9px; font-variant-numeric: tabular-nums; width: 100%;
+}
+.gate input:focus, .gate select:focus { outline: none; border-color: var(--ice); }
+.gate .side { display: flex; gap: 7px; }
+.gate .side button {
+  flex: 1; appearance: none; cursor: pointer; border-radius: 6px; padding: 7px 0;
+  border: 1px solid var(--rule-strong); background: transparent; color: var(--muted);
+  font-family: "Space Grotesk", sans-serif; font-weight: 600; font-size: 12.5px;
+  transition: background 130ms ease-out, color 130ms ease-out, border-color 130ms ease-out;
+}
+.gate .side button.on { background: var(--ice); color: var(--ice-ink); border-color: var(--ice); }
+.verdict { padding: 14px 13px; display: flex; flex-direction: column; gap: 8px; }
+.verdict .head {
+  font-family: "Space Grotesk", sans-serif; font-size: 14px; font-weight: 700;
+  letter-spacing: 0.06em; display: flex; align-items: center; gap: 10px;
+}
+.verdict .head .pill {
+  font-size: 11.5px; padding: 3px 11px; border-radius: 999px; letter-spacing: 0.1em;
+}
+.verdict.pass .pill { background: rgba(97, 203, 124, 0.16); color: var(--ok); }
+.verdict.block .pill { background: var(--bad-soft); color: var(--bad); }
+.verdict ul { margin: 0; padding: 0; list-style: none; font-size: 12px; line-height: 1.5; }
+.verdict li {
+  padding: 6px 0 6px 18px; border-top: 1px solid var(--rule); position: relative;
+  color: var(--ink-dim); font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums;
+}
+.verdict li::before { position: absolute; left: 0; }
+.verdict li.ok::before { content: "✓"; color: var(--ok); }
+.verdict li.no::before { content: "✕"; color: var(--bad); }
+.verdict .why { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0; max-width: none; }
+
+/* ---- demo 3: filmstrip ---- */
+.film .stage {
+  background: #070B10; display: grid; place-items: center;
+  height: min(58vw, 400px); padding: 10px 0;
+}
+.film .stage img {
+  display: block; height: 100%; width: auto; max-width: 100%;
+  border-radius: 4px; object-fit: contain;
+}
+.film .bar {
+  display: flex; align-items: center; gap: 12px; padding: 0 13px; height: 46px;
+  background: var(--raised); border-top: 1px solid var(--rule);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.film .track {
+  position: relative; flex: 1; height: 22px; display: flex; align-items: center;
+  cursor: pointer;
+}
+.film .track::before {
+  content: ""; position: absolute; inset: 9px 0; background: var(--raised-2); border-radius: 2px;
+}
+.film .fill {
+  position: absolute; left: 0; top: 9px; bottom: 9px; width: 0%;
+  background: var(--mint); border-radius: 2px;
+}
+.film .knob {
+  position: absolute; top: 50%; left: 0%; width: 16px; height: 16px;
+  transform: translate(-50%, -50%); border-radius: 50%;
+  background: var(--mint); border: 2px solid var(--well); box-shadow: 0 0 0 1px var(--rule-strong);
+}
+.film .tc {
+  font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: var(--mint);
+  font-variant-numeric: tabular-nums; min-width: 42px; text-align: right;
+}
+.film .play {
+  appearance: none; border: 1px solid var(--rule-strong); background: transparent;
+  color: var(--ice); border-radius: 6px; width: 30px; height: 30px; cursor: pointer;
+  font-size: 11px; display: grid; place-items: center; flex: 0 0 auto; padding: 0;
+  transition: background 130ms ease-out;
+}
+.film .play:hover { background: var(--ice-soft); }
+.film .cap { padding: 11px 13px 13px; border-top: 1px solid var(--rule); min-height: 72px; }
+.film .cap h3 { margin: 0 0 3px; font-size: 14.5px; color: var(--ice); font-weight: 600; }
+.film .cap p { margin: 0; font-size: 13px; color: var(--muted); max-width: none; line-height: 1.55; }
+
+/* ---- videos ---- */
+.media-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-block: 22px; }
+.media-grid figure { margin: 0; min-width: 0; }
+.media-grid video {
+  width: 100%; max-width: 300px; aspect-ratio: 9 / 16; display: block;
+  border: 1px solid var(--rule); border-radius: 8px; background: var(--well);
+}
+.media-grid figcaption { margin-top: 8px; font-size: 12.5px; color: var(--muted); max-width: 300px; }
 
 /* ---- pull quote ---- */
 blockquote {
-  margin: 30px 0;
-  padding: 4px 0 4px 22px;
-  border-left: 2px solid var(--mint);
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 20px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  line-height: 1.4;
-  color: var(--ink);
-  max-width: 30ch;
+  margin: 26px 0; padding: 2px 0 2px 18px; border-left: 2px solid var(--mint);
+  font-family: "Space Grotesk", sans-serif; font-size: 18.5px; font-weight: 500;
+  line-height: 1.42; color: var(--ink); max-width: 34ch;
 }
 blockquote small {
-  display: block;
-  margin-top: 8px;
-  font-family: "Outfit", sans-serif;
-  font-size: 13px;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  color: var(--muted);
+  display: block; margin-top: 7px; font-family: "Outfit", sans-serif;
+  font-size: 12.5px; font-weight: 400; color: var(--muted); line-height: 1.5;
 }
 
-/* ---- project links ---- */
-.plinks { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 26px; }
-.plinks a {
-  font-family: "Space Grotesk", sans-serif;
-  font-weight: 600;
-  font-size: 15px;
-  text-decoration: none;
-}
+/* ---- links + footer ---- */
+.plinks { display: flex; flex-wrap: wrap; gap: 9px 22px; margin-top: 22px; align-items: center; }
+.plinks a { font-family: "Space Grotesk", sans-serif; font-weight: 600; font-size: 14.5px; text-decoration: none; }
 .plinks a:hover { text-decoration: underline; }
-.plinks span { color: var(--muted); font-size: 14px; align-self: center; }
-
-/* ---- media ---- */
-.media-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-  margin: 30px 0 12px;
-}
-.media-grid figure { margin: 0; min-width: 0; }
-.media-grid video {
-  width: 100%;
-  max-width: 320px;
-  aspect-ratio: 9 / 16;
-  display: block;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  background: var(--raised);
-}
-.media-grid figcaption {
-  margin-top: 8px;
-  font-size: 13px;
-  color: var(--muted);
-  max-width: 320px;
-}
-.strip { margin: 26px 0 8px; }
-.strip img {
-  display: block;
-  width: 100%;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-}
-.strip figcaption, .media-note {
-  margin-top: 8px;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-/* ---- footer ---- */
-footer {
-  border-top: 1px solid var(--rule);
-  padding-block: 36px 64px;
-  font-size: 13.5px;
-  color: var(--muted);
-}
-.legend { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 0 0 14px; }
-.key { display: inline-flex; align-items: center; gap: 8px; }
-.key i {
-  width: 10px; height: 10px;
-  border-radius: 3px;
-  display: inline-block;
-}
+.plinks span { color: var(--muted); font-size: 13px; }
+footer { padding-block: 32px 56px; font-size: 13px; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 5px 22px; margin: 0 0 12px; }
+.key { display: inline-flex; align-items: center; gap: 7px; }
+.key i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
 .key.person i { background: var(--ice); }
 .key.data i { background: var(--mint); }
+footer p { max-width: 58ch; margin: 0; }
 
-:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
-
-/* ---- clock chip in topbar ---- */
-.clock {
-  font-variant-numeric: tabular-nums;
-  font-size: 13px;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  border: 1px solid var(--rule);
-  border-radius: 5px;
-  padding: 3px 10px;
-}
-.clock b { color: var(--mint); font-weight: 500; }
-.clock .sep { color: var(--rule-strong); }
-
-@media (prefers-reduced-motion: reduce) {
-  .band span { animation: none; }
-}
-
-@media (max-width: 560px) {
-  .media-grid { gap: 14px; }
-  .hero { padding-block: 40px 48px; }
-  .band-block { margin-top: 44px; }
-}
+@media (max-width: 560px) { .media-grid { gap: 12px; } .band { height: 82px; } }
 </style>
+</head>
+<body>
+
+<canvas id="field" aria-hidden="true"></canvas>
 
 <div class="wrap">
 
-  <canvas id="frost" aria-hidden="true"></canvas>
-
   <nav class="topbar">
     <a class="id" href="#top">KaKE-567</a>
-    <span class="clock" id="clock" title="Local time — the instrument is running">UTC<b id="clk-t">--:--:--</b><span class="sep">·</span><b id="clk-d">--</b></span>
+    <span class="clock" id="clock" title="UTC — the instrument is running">UTC<b id="clk-t">--:--:--</b><span class="sep">·</span><b id="clk-d">--</b></span>
     <a href="https://github.com/KaKE-567" target="_blank" rel="noopener">GitHub ↗</a>
   </nav>
 
   <header class="hero" id="top">
     <p class="eyebrow"><b>KaKE-567</b> · Android · Creative code · Systems</p>
-    <h1>Small tools that measure things.</h1>
+    <h1>Small tools that measure things.<span class="cursor" aria-hidden="true"></span></h1>
     <p class="sub">
-      A screen time monitor that idles at zero. Videos rendered frame by frame from code.
-      A trading desk built to refuse bad orders. Three projects, all built from scratch,
-      all on GitHub.
+      A screen time monitor that idles at zero. Videos rendered frame by frame from
+      Python. A trading desk built to refuse bad orders. The three demos below are the
+      real work, running — switch a range, trip a gate, scrub a frame.
     </p>
     <div class="cta-row">
-      <a class="btn" href="#frosttime">View the work</a>
+      <a class="btn" href="#frosttime">Run the demos</a>
       <a class="btn ghost" href="https://github.com/KaKE-567" target="_blank" rel="noopener">github.com/KaKE-567 ↗</a>
-    </div>
-
-    <div class="band-block" aria-hidden="true">
-      <div class="band">
-        <span style="--h:2px;  --i:0"></span><span style="--h:2px;  --i:1"></span><span style="--h:2px;  --i:2"></span><span style="--h:2px;  --i:3"></span>
-        <span style="--h:2px;  --i:4"></span><span style="--h:2px;  --i:5"></span><span style="--h:10%; --i:6"></span><span style="--h:45%; --i:7"></span>
-        <span style="--h:26%; --i:8"></span><span style="--h:19%; --i:9"></span><span style="--h:13%; --i:10"></span><span style="--h:29%; --i:11"></span>
-        <span style="--h:71%; --i:12"></span><span style="--h:39%; --i:13"></span><span style="--h:23%; --i:14"></span><span style="--h:16%; --i:15"></span>
-        <span style="--h:26%; --i:16"></span><span style="--h:35%; --i:17"></span><span style="--h:48%; --i:18"></span><span style="--h:58%; --i:19"></span>
-        <span class="peak" style="--h:100%; --i:20"></span><span style="--h:84%; --i:21"></span><span style="--h:45%; --i:22"></span><span style="--h:19%; --i:23"></span>
-      </div>
-      <p class="band-caption">
-        <span>Measured <b id="band-total">3h 39m</b></span>
-        <span>Peak hour <b id="band-peak">20:00</b></span>
-        <span>Hours in use <b id="band-used">18 / 24</b></span>
-        <span class="reading" id="band-reading" hidden></span>
-      </p>
     </div>
   </header>
 
+  <nav class="snav" aria-label="Sections">
+    <div class="snav-in">
+      <a href="#frosttime">FrostTime</a>
+      <a href="#desk">Risk gate</a>
+      <a href="#reels">Reels</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </nav>
+
   <section id="frosttime">
     <p class="tick"><b>01</b> Flagship · Android</p>
-    <h2><img src="media/frosttime-icon.png" alt="">FrostTime</h2>
+    <h2>FrostTime</h2>
     <p class="lede">
-      A bare-metal screen time monitor for Android. No background service, no accessibility
-      listener, no cloud sync — it reads what the system already logged when you open it,
-      and idles at <b>0.0%</b> battery.
+      A bare-metal screen time monitor for Android: no background service, no
+      accessibility listener, no cloud sync. It reads what the system already logged
+      when you open it, and idles at <b>0.0%</b> battery. <strong>Below is its
+      dashboard, running on this page.</strong>
     </p>
+
+    <div class="demo">
+      <div class="demo-bar">
+        <span class="tag">FrostTime · dashboard sim</span>
+        <span class="spacer"></span>
+        <div class="seg" id="range-seg" role="group" aria-label="Range">
+          <button type="button" class="on" data-r="0">Today</button>
+          <button type="button" data-r="1">Week</button>
+          <button type="button" data-r="2">Month</button>
+        </div>
+      </div>
+      <div class="dash">
+        <div class="dash-hero">
+          <span class="big" id="d-total">3h 39m</span>
+          <span class="unit">measured screen time</span>
+          <span class="delta up" id="d-delta">▼ 12% vs yesterday</span>
+        </div>
+        <div class="band" id="band" role="img" aria-label="Hourly usage chart. Tap a column to read that hour."></div>
+        <p class="band-caption" id="band-cap">
+          <span>Measured <b id="bc-total">3h 39m</b></span>
+          <span>Peak hour <b id="bc-peak">20:00</b></span>
+          <span>Hours in use <b id="bc-used">18 / 24</b></span>
+          <span class="reading" id="bc-read" hidden></span>
+        </p>
+        <dl class="facts" id="d-facts">
+          <div><dt>Busiest hour</dt><dd id="d-busy">20:00 — 32m</dd></div>
+          <div><dt>Hours in use</dt><dd id="d-sit">18 hour-slots</dd></div>
+          <div><dt>Longest stretch</dt><dd id="d-long">1h 26m unbroken</dd></div>
+          <div><dt>After 10 pm</dt><dd id="d-late">8% of use</dd></div>
+        </dl>
+      </div>
+      <p class="demo-note">
+        Switch the range and the day re-aggregates — the same rules the app's
+        SessionAccumulator applies, ported to JavaScript. Tap any hour column for that
+        hour's reading; tap again to release it.
+      </p>
+    </div>
 
     <dl class="facts">
       <div><dt>Platform</dt><dd>Android 8.0+ · Kotlin · Jetpack Compose, Material 3</dd></div>
@@ -404,120 +468,145 @@ footer {
     </dl>
 
     <p>
-      Most screen time apps burn 3–8% of battery a day running services and accessibility
-      listeners around the clock. FrostTime runs nothing in the background: Android already
-      records every foreground transition, so the app reads that event stream on demand,
-      computes the day, and gets out of the way.
-    </p>
-    <p>
-      <strong>The core is two pure-Kotlin classes kept free of Android types</strong> so the
-      arithmetic runs in ordinary JVM tests: <em>SessionAccumulator</em> turns the
-      <code>UsageEvents</code> stream into per-app, per-hour foreground time, and
+      <strong>The core is two pure-Kotlin classes kept free of Android types</strong> so
+      the arithmetic runs in ordinary JVM tests. <em>SessionAccumulator</em> turns the
+      <code>UsageEvents</code> stream into per-app, per-hour foreground time;
       <em>InsightCalculator</em> merges stretches into sittings — two opens within sixty
       seconds are one sitting, the launcher is a pass-through rather than a destination,
-      and anything under fifteen seconds is a transition, not a session. Android's event
-      constants are passed in as plain ints because the Android class they live on can't
-      load in a JVM test.
-    </p>
-    <p>
-      The interface follows the same discipline as the engine. It reads as an instrument's
-      notebook: hairline rules, tabular figures, one measured value set large in Outfit.
-      Colour carries meaning everywhere — ice blue marks a person's action, mint marks what
-      the device measured. The hourly band below is the app's signature chart, ported to
-      this page.
+      and anything under fifteen seconds is a transition. Android's event constants are
+      passed in as plain ints because the class they live on cannot load in a JVM test.
     </p>
 
     <blockquote>
       A record that twitches while you read it is worse than a still one.
-      <small>— comment in HourBand.kt: the chart grows once, then never re-animates on the ten-second refresh</small>
+      <small>— HourBand.kt. The chart grows once, then never re-animates on the ten-second refresh.</small>
     </blockquote>
 
     <p>
-      Release hygiene is enforced, not promised: a CI release without a real keystore
-      produces an unsigned APK rather than one silently signed with the debug key, and
-      unit tests run before any APK is built on every push.
+      Release hygiene is enforced rather than promised: a CI release without a real
+      keystore produces an unsigned APK instead of one silently signed with the debug
+      key, and unit tests run before any APK is built on every push.
     </p>
 
     <div class="plinks">
       <a href="https://github.com/KaKE-567/FrostTime" target="_blank" rel="noopener">Repository →</a>
       <a href="https://github.com/KaKE-567/FrostTime/releases" target="_blank" rel="noopener">Releases →</a>
-      <span>README covers the full screen list and build steps.</span>
+      <span>README covers every screen and the build steps.</span>
     </div>
   </section>
 
+  <section id="desk">
+    <p class="tick"><b>02</b> Systems · Workflow engineering</p>
+    <h2>A trading desk that can refuse you</h2>
+    <p class="lede">
+      Fifteen linked assistant skills running a full trading workflow on free data, in
+      <b>paper mode</b>. The heart is a risk manager that blocks planless, oversized or
+      revenge orders and records every verdict. <strong>Try to trip it:</strong>
+    </p>
+
+    <div class="demo">
+      <div class="demo-bar">
+        <span class="tag">Risk gate · live</span>
+        <span class="spacer"></span>
+        <span class="clock" style="border:0;padding:0;color:var(--muted)">$40 max loss · R ≥ 1.0 · 09:45–15:30</span>
+      </div>
+      <div class="gate">
+        <form id="gate-form" autocomplete="off" novalidate>
+          <label>Side
+            <span class="side">
+              <button type="button" id="side-buy" class="on">Buy</button>
+              <button type="button" id="side-sell">Sell</button>
+            </span>
+          </label>
+          <label>Entry window
+            <select id="g-window">
+              <option value="ok">10:14 · inside</option>
+              <option value="early">09:31 · too early</option>
+              <option value="late">15:44 · too late</option>
+            </select>
+          </label>
+          <label>Entry $<input id="g-entry" type="number" step="0.01" value="18.70" inputmode="decimal"></label>
+          <label>Stop $<input id="g-stop" type="number" step="0.01" value="18.10" inputmode="decimal"></label>
+          <label>Target $<input id="g-target" type="number" step="0.01" value="19.90" inputmode="decimal"></label>
+          <label>Max loss $<input id="g-maxloss" type="number" step="1" value="40" inputmode="numeric"></label>
+          <label>Shares<input id="g-qty" type="number" step="1" value="50" inputmode="numeric"></label>
+          <label class="wide" style="letter-spacing:0.02em;text-transform:none">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)">
+              fresh price $<span id="g-fresh">18.74</span> · risk measured from the worse of entry and fresh
+            </span>
+          </label>
+        </form>
+        <div class="verdict" id="verdict" aria-live="polite">
+          <div class="head"><span class="pill" id="v-pill">—</span></div>
+          <ul id="v-list"></ul>
+          <p class="why" id="v-why"></p>
+        </div>
+      </div>
+      <p class="demo-note">
+        This mirrors the real gate's rules against a fixed fresh price. The shipped
+        version reads live quotes and a daily ledger; the asymmetry is identical — an
+        exit is never blocked.
+      </p>
+    </div>
+
+    <blockquote>
+      Getting out is never blocked by a day limit.
+      <small>— the risk manager's one asymmetry: exits always pass, entries earn their way in.</small>
+    </blockquote>
+
+    <p>
+      The pieces are deliberately separate: scanner → news → entry timer → exit planner
+      → a Monte Carlo time machine that replays each trade 10,000 times before anything
+      is risked → sizer → risk gate → broker. Every order is shown as a ticket, and
+      approval is asked twice and recorded word for word. Discipline is encoded once, in
+      code, so it holds on the days the human does not feel like it.
+    </p>
+  </section>
+
   <section id="reels">
-    <p class="tick"><b>02</b> Creative code · Python</p>
+    <p class="tick"><b>03</b> Creative code · Python</p>
     <h2>Reels from code</h2>
     <p class="lede">
-      Vertical videos rendered frame by frame in Python — no stock footage, no editor,
-      no sample packs. About <b>1,300</b> lines across four scripts.
+      Vertical video rendered frame by frame in Python — no stock footage, no editor, no
+      sample packs. About <b>1,300</b> lines across four scripts. <strong>Scrub the
+      episode:</strong>
+    </p>
+
+    <div class="demo film" id="film">
+      <div class="stage"><img id="film-img" src="media/frames/f00.jpg" alt="A frame of the bite animation"></div>
+      <div class="bar">
+        <button type="button" class="play" id="film-play" aria-label="Play">▶</button>
+        <div class="track" id="film-track" role="slider" aria-label="Episode position" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0" tabindex="0">
+          <div class="fill" id="film-fill"></div>
+          <div class="knob" id="film-knob"></div>
+        </div>
+        <span class="tc" id="film-tc">0.0s</span>
+      </div>
+      <div class="cap">
+        <h3 id="film-title">Raise</h3>
+        <p id="film-text">The head lifts at rest. One point — the mouth corner — is both hinge and outline at once, so the mouth is sealed by construction.</p>
+      </div>
+    </div>
+
+    <p>
+      <strong>Every sound is built, not sampled.</strong> Whooshes are filtered noise
+      sweeps, the crack is a sub-bass drop with a transient, the end card is an FM bell;
+      all numpy, written straight to WAV, so the cut lands exactly on the sound. The
+      character is hand-rigged: the head is built from arcs, and the bite is done by
+      draw order — the coconut tucks under the upper lip, the teeth paint last so they
+      pierce it. Drag the strip above, or press play.
     </p>
 
     <div class="media-grid">
       <figure>
         <video src="media/lab_episode.mp4" muted loop autoplay playsinline controls></video>
-        <figcaption>The bite episode: a rigged 2D character, 720×1280 @ 30fps, sound synthesized from oscillators. Tap the video for sound.</figcaption>
+        <figcaption>The full episode: 7 seconds at 1440×2560, sound included. Tap for audio.</figcaption>
       </figure>
       <figure>
         <video src="media/demo_reel.mp4" muted loop autoplay playsinline controls></video>
-        <figcaption>A text-and-motion reel: eased type, Ken Burns drift, transitions cut to the beat.</figcaption>
+        <figcaption>A text-and-motion reel: eased type, Ken Burns drift, cuts on the beat.</figcaption>
       </figure>
     </div>
-
-    <p>
-      <strong>Every sound is built, not sampled.</strong> Whooshes are filtered noise
-      sweeps, impacts are a sub-bass drop with a transient crack, the end card is an FM
-      bell — all numpy, written straight to WAV, so the cut lands exactly on the sound
-      instead of being nudged to fit a stock clip.
-    </p>
-    <p>
-      The character is hand-rigged: a head built from arcs that stays sealed at rest
-      because one point — the mouth corner — is simultaneously the jaw hinge and the
-      endpoint of both head outlines. The bite itself is done by draw order: the object
-      tucks under the upper lip, and the teeth are painted last so they pierce it.
-    </p>
-
-    <figure class="strip">
-      <img src="media/bite-strip.png" alt="Fourteen frames of the bite animation, from raised head to crushed coconut" loading="lazy">
-      <figcaption>Fourteen frames of the bite: raise, open wide above the object, sink in from both jaws, crush.</figcaption>
-    </figure>
-  </section>
-
-  <section id="desk">
-    <p class="tick"><b>03</b> Systems · Workflow engineering</p>
-    <h2>A trading desk that can refuse you</h2>
-    <p class="lede">
-      Fifteen linked assistant skills that run a complete trading workflow on free data —
-      and are built to stop the human as much as the machine. Runs in
-      <b>paper mode</b>; nothing real is at stake.
-    </p>
-
-    <dl class="facts">
-      <div><dt>Pipeline</dt><dd>Scanner → news → entry timer → exit planner → Monte Carlo → sizer → risk gate → broker</dd></div>
-      <div><dt>Data</dt><dd>Free sources only: Yahoo bars, SEC EDGAR filings, House Clerk trade disclosures</dd></div>
-      <div><dt>Simulation</dt><dd>10,000 Monte Carlo sessions per trade, plus every past session where the setup fired</dd></div>
-      <div><dt>Execution</dt><dd>Paper by default · every order shown as a ticket · approval asked twice, recorded word for word</dd></div>
-    </dl>
-
-    <p>
-      The pieces are deliberately separate. A scanner sweeps for setups, a news monitor
-      reads headlines and 8-K filings, an entry timer watches bars and calls the moment,
-      an exit planner sets the stop before the entry exists, and a time machine replays
-      the trade ten thousand times before anything is risked. Sizing, risk checks and
-      execution are their own skills with their own ledgers.
-    </p>
-    <p>
-      <strong>The risk manager is the point of the system.</strong> It blocks planless
-      entries, oversized positions, revenge trades and out-of-window orders, and records
-      every verdict — the broker skill refuses to even show an order that never passed.
-      Discipline is encoded once, in code, so it holds on the days the human doesn't
-      feel like it.
-    </p>
-
-    <blockquote>
-      Getting out is never blocked by a day limit.
-      <small>— the risk manager's one asymmetry: exits always pass, entries earn their way in</small>
-    </blockquote>
   </section>
 
   <section id="about">
@@ -525,14 +614,13 @@ footer {
     <h2>How the work gets built</h2>
     <p>
       I like tools that measure things: what a phone actually did, what a video is made
-      of, what a trade is allowed to risk. The through-line across all three projects is
-      writing the boring parts on purpose — aggregation code you can unit-test on the JVM,
-      release pipelines that refuse to ship a debug-signed APK, risk gates that log their
-      verdicts.
+      of, what a trade is allowed to risk. The through-line is writing the boring parts
+      on purpose — aggregation code you can unit-test on the JVM, release pipelines that
+      refuse to ship a debug-signed APK, risk gates that log their verdicts.
     </p>
     <p>
       Kotlin and Jetpack Compose for apps; Python for everything I render; Gradle and
-      GitHub Actions for the plumbing. Motion is quiet by design — short ease-out fades,
+      GitHub Actions for the plumbing. Motion is quiet by design: short ease-out fades,
       bars that grow once, nothing that loops or bounces.
     </p>
   </section>
@@ -544,7 +632,7 @@ footer {
       Everything above lives on GitHub — sources, releases, CI logs and unit tests
       included. Look around; the history is part of the work.
     </p>
-    <div class="cta-row" style="margin-top: 22px;">
+    <div class="cta-row" style="margin-top:18px">
       <a class="btn" href="https://github.com/KaKE-567" target="_blank" rel="noopener">github.com/KaKE-567 ↗</a>
     </div>
   </section>
@@ -554,214 +642,441 @@ footer {
       <span class="key person"><i></i>Ice blue — a person's action</span>
       <span class="key data"><i></i>Mint — what the instrument measured</span>
     </div>
-    <p style="max-width: 60ch;">
-      The same rule FrostTime's theme enforces, applied to this page. Single HTML file,
-      no framework. The frost field behind you is the app's namesake: it drifts, and it
-      clears where you touch.
-    </p>
+    <p>The same rule FrostTime's theme enforces, applied to this page. One HTML file, no framework.</p>
   </footer>
 
 </div>
 
 <script>
 "use strict";
-/* ---------------------------------------------------------------------------
-   Three live parts, all in FrostTime's idiom:
-   1. Frost field — drifting frost particles on canvas; touch/mouse melts a
-      clear lens into the field, which refreezes over a few seconds.
-   2. HourBand — the hero chart is the app's real interaction: tap an hour,
-      the caption reads that hour back to you in ice blue.
-   3. Instrument clock — a tabular UTC reading, the page's own heartbeat.
-   All three respect prefers-reduced-motion (field and clock freeze solid).
---------------------------------------------------------------------------- */
 var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ---- 1. frost field ---- */
-(function frostField() {
+/* ---- live background: a slow, pointer-lit field ---- */
+(function field() {
   if (reduced) return;
-  var cv = document.getElementById("frost");
+  var cv = document.getElementById("field");
+  if (!cv) return;
   var ctx = cv.getContext("2d");
-  var W = 0, H = 0, DPR = Math.min(devicePixelRatio || 1, 2);
-  var M = [];            // particles: x, y, r, vx, drift phase
-  var COUNT = 0;
-  var melts = [];        // active melt lenses {x, y, r, born}
-  var pointer = { x: -1e4, y: -1e4, down: false };
+  var W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var px = 0.5, py = 0.35;        // pointer, normalized; eases toward the target
+  var tx = px, ty = py;
+  var motes = [];
 
   function size() {
-    W = innerWidth; H = innerHeight;
-    cv.width = W * DPR; cv.height = H * DPR;
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    COUNT = Math.round(W * H / 14000);          // density scales with screen
-    M = [];
-    for (var i = 0; i < COUNT; i++) M.push(spawn(true));
-  }
-  function spawn(anywhere) {
-    var r = 0.6 + Math.random() * 1.9;
-    return {
-      x: Math.random() * W,
-      y: anywhere ? Math.random() * H : -6 - Math.random() * 40,
-      r: r,
-      vx: (Math.random() - 0.5) * 7,            // gentle lateral wander px/s
-      vy: 4 + Math.random() * 10,               // slow fall px/s
+    var n = Math.min(46, Math.round(W * H / 26000));
+    motes = [];
+    for (var i = 0; i < n; i++) motes.push({
+      x: Math.random() * W, y: Math.random() * H,
+      r: 0.7 + Math.random() * 1.4,
+      vy: 2 + Math.random() * 6,
       ph: Math.random() * Math.PI * 2,
-      a: 0.05 + Math.random() * 0.16            // base opacity
-    };
-  }
-  function melt(x, y, big) {
-    melts.push({ x: x, y: y, r: 0, R: big ? 110 : 60, born: performance.now() });
-    if (melts.length > 24) melts.shift();
+      a: 0.03 + Math.random() * 0.09
+    });
   }
 
-  var t0 = performance.now();
+  var start = performance.now();
   function frame(now) {
-    var t = (now - t0) / 1000;
+    var t = (now - start) / 1000;
+    px += (tx - px) * 0.045;
+    py += (ty - py) * 0.045;
     ctx.clearRect(0, 0, W, H);
 
-    // deep gradient wash, slightly breathing
-    var g = ctx.createLinearGradient(0, 0, 0, H);
-    var b = 0.5 + 0.5 * Math.sin(t * 0.12);
-    g.addColorStop(0, "rgb(" + (11 + b * 3 | 0) + "," + (15 + b * 4 | 0) + "," + (22 + b * 6 | 0) + ")");
-    g.addColorStop(0.55, "#131C26");
-    g.addColorStop(1, "#0E141C");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
+    // two large soft lights: one fixed cool, one following the pointer
+    var g1 = ctx.createRadialGradient(W * 0.18, H * 0.12, 0, W * 0.18, H * 0.12, Math.max(W, H) * 0.75);
+    g1.addColorStop(0, "rgba(70, 120, 160, 0.20)");
+    g1.addColorStop(0.55, "rgba(40, 70, 100, 0.07)");
+    g1.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
 
-    // melt lenses: dark clear circles that fade back in (refreeze)
-    for (var m = melts.length - 1; m >= 0; m--) {
-      var ml = melts[m], age = (now - ml.born) / 1000;
-      if (age > 3.2) { melts.splice(m, 1); continue; }
-      var grow = Math.min(1, age * 6);          // lens opens fast
-      var refreeze = Math.max(0, age - 1.4) / 1.8; // then frost creeps back
-      var rr = ml.R * grow * (0.55 + 0.45 * (1 - refreeze * refreeze));
-      var clear = Math.max(0, 1 - refreeze);
-      // the lens darkens the field locally
-      var lg = ctx.createRadialGradient(ml.x, ml.y, 0, ml.x, ml.y, rr);
-      lg.addColorStop(0, "rgba(9,13,19," + (0.5 * clear) + ")");
-      lg.addColorStop(0.8, "rgba(9,13,19," + (0.25 * clear) + ")");
-      lg.addColorStop(1, "rgba(9,13,19,0)");
-      ctx.fillStyle = lg;
-      ctx.beginPath(); ctx.arc(ml.x, ml.y, rr, 0, 7); ctx.fill();
+    var g2 = ctx.createRadialGradient(W * px, H * py, 0, W * px, H * py, Math.max(W, H) * 0.42);
+    g2.addColorStop(0, "rgba(159, 216, 255, 0.085)");
+    g2.addColorStop(0.5, "rgba(159, 216, 255, 0.025)");
+    g2.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+
+    // fine drifting motes, brighter near the pointer
+    for (var i = 0; i < motes.length; i++) {
+      var m = motes[i];
+      var mx = m.x + Math.sin(t * 0.35 + m.ph) * 18;
+      var my = m.y;
+      var dx = mx - W * px, dy = my - H * py;
+      var near = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / (Math.max(W, H) * 0.45));
+      var a = m.a * (0.55 + near * 1.8);
+      ctx.beginPath(); ctx.arc(mx, my, m.r, 0, 6.2832);
+      ctx.fillStyle = "rgba(186, 212, 232," + a.toFixed(3) + ")";
+      ctx.fill();
+      m.y += m.vy * 0.016;
+      if (m.y > H + 6) { m.y = -6; m.x = Math.random() * W; }
     }
-
-    // particles avoid melt lenses (melted frost is gone until refrozen)
-    for (var i = 0; i < M.length; i++) {
-      var p = M[i];
-      var px = p.x + Math.sin(t * 0.6 + p.ph) * 14;   // sway
-      var py = p.y;
-      var hidden = 0;
-      for (var k = 0; k < melts.length; k++) {
-        var ml2 = melts[k], age2 = (now - ml2.born) / 1000;
-        var rr2 = ml2.R * Math.min(1, age2 * 6) * (0.55 + 0.45 * Math.max(0, 1 - Math.max(0, age2 - 1.4) / 1.8));
-        var dx = px - ml2.x, dy = py - ml2.y;
-        var d2 = dx * dx + dy * dy;
-        if (d2 < rr2 * rr2) { hidden = Math.max(hidden, 1 - Math.sqrt(d2) / rr2); }
-      }
-      var alpha = p.a * (1 - hidden) + 0.015;
-      if (alpha > 0.02) {
-        ctx.beginPath();
-        ctx.arc(px, py, p.r, 0, 7);
-        ctx.fillStyle = "rgba(168,198,221," + alpha + ")"; // Glaze
-        ctx.fill();
-      }
-      if (!reduced) { p.x += p.vx * 0.016; p.y += p.vy * 0.016; }
-      if (p.y > H + 8) { M[i] = spawn(false); }
-      if (p.x < -12) p.x = W + 10; else if (p.x > W + 12) p.x = -10;
-    }
-
-    // faint frost rules: two hairlines that breathe (the console's grid, alive)
-    ctx.strokeStyle = "rgba(84,103,122," + (0.10 + 0.05 * Math.sin(t * 0.4)) + ")";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(0, H * 0.28 + Math.sin(t * 0.25) * 8);
-    ctx.lineTo(W, H * 0.28 + Math.sin(t * 0.25) * 8);
-    ctx.moveTo(0, H * 0.72 + Math.cos(t * 0.21) * 8);
-    ctx.lineTo(W, H * 0.72 + Math.cos(t * 0.21) * 8);
-    ctx.stroke();
-
     requestAnimationFrame(frame);
   }
 
-  // pointer: melt wherever touched — the one place the person marks the field
-  function onPointer(x, y, big) { melt(x, y, big); }
-  addEventListener("pointermove", function (e) {
-    if (e.pointerType === "touch") return;   // touch handled on tap/press below
-    pointer.x = e.clientX; pointer.y = e.clientY;
-    if (now_() - lastMelt > 90) { onPointer(pointer.x, pointer.y, false); lastMelt = now_(); }
+  window.addEventListener("pointermove", function (e) {
+    tx = e.clientX / window.innerWidth;
+    ty = e.clientY / window.innerHeight;
   }, { passive: true });
-  var lastMelt = 0;
-  function now_() { return performance.now(); }
-  addEventListener("pointerdown", function (e) {
-    onPointer(e.clientX, e.clientY, true);
-  }, { passive: true });
-
-  addEventListener("resize", size);
+  window.addEventListener("resize", size);
   size();
   requestAnimationFrame(frame);
 })();
 
-/* ---- 2. interactive hour band ---- */
-(function hourBand() {
-  var band = document.querySelector(".band");
-  if (!band) return;
-  var spans = [].slice.call(band.querySelectorAll("span"));
-  // deterministic per-hour minute data behind the demo heights (sum 219m = 3h39m)
-  var minutes = [0,0,0,0,0,0,0,6,27,11,8,17,42,23,14,9,15,21,29,35,66,51,27,11];
-  var peak = 20;
-  var reading = document.getElementById("band-reading");
-  var totalEl = document.getElementById("band-total");
-  var peakEl = document.getElementById("band-peak");
-  var usedEl = document.getElementById("band-used");
-  var selected = -1;
-
-  function fmt(mins) {
-    var h = Math.floor(mins / 60), m = mins % 60;
-    return h ? (h + "h " + m + "m") : (m + "m");
-  }
-  function hh(h) { return (h < 10 ? "0" : "") + h + ":00"; }
-
-  spans.forEach(function (s, h) {
-    s.addEventListener("click", function () {
-      if (selected === h) {                       // tap again to release
-        s.classList.remove("sel");
-        selected = -1;
-        reading.hidden = true;
-        totalEl.parentElement.hidden = false;
-        peakEl.parentElement.hidden = false;
-        return;
-      }
-      if (selected >= 0) spans[selected].classList.remove("sel");
-      selected = h;
-      s.classList.add("sel");
-      var m = minutes[h];
-      reading.hidden = false;
-      reading.innerHTML = m > 0
-        ? (hh(h) + " — <b>" + fmt(m) + "</b>" + (h === peak ? " · peak" : ""))
-        : (hh(h) + " — <b>the screen was off</b>");
-      totalEl.parentElement.hidden = true;
-      peakEl.parentElement.hidden = true;
-    });
-  });
-})();
-
-/* ---- 3. instrument clock ---- */
+/* ---- clock ---- */
 (function clock() {
-  if (reduced) {
-    var t1 = document.getElementById("clk-t");
-    if (t1) t1.textContent = "frozen";
-    return;
-  }
-  var tEl = document.getElementById("clk-t");
-  var dEl = document.getElementById("clk-d");
-  var days = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+  var tEl = document.getElementById("clk-t"), dEl = document.getElementById("clk-d");
+  if (!tEl) return;
+  var days = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
   function tick() {
+    if (reduced) { tEl.textContent = "frozen"; return; }
     var d = new Date();
-    tEl.textContent = ("0" + d.getUTCHours()).slice(-2) + ":" +
-                      ("0" + d.getUTCMinutes()).slice(-2) + ":" +
-                      ("0" + d.getUTCSeconds()).slice(-2);
+    tEl.textContent = pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + ":" + pad(d.getUTCSeconds());
     dEl.textContent = days[d.getUTCDay()];
   }
   tick();
   setInterval(tick, 1000);
+})();
+
+/* ---- section nav scroll spy ---- */
+(function spy() {
+  var links = Array.prototype.slice.call(document.querySelectorAll(".snav a"));
+  var pairs = links.map(function (a) {
+    return { a: a, sec: document.getElementById(a.getAttribute("href").slice(1)) };
+  }).filter(function (p) { return p.sec; });
+  function onScroll() {
+    var y = window.scrollY + 140, cur = null;
+    pairs.forEach(function (p) { if (p.sec.offsetTop <= y) cur = p; });
+    links.forEach(function (a) { a.classList.remove("on"); });
+    if (cur) cur.a.classList.add("on");
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+})();
+
+/* ================= DEMO 1 · FrostTime dashboard ================= */
+(function dashboard() {
+  // 219 minutes over 18 used hours, peak at 20:00 — matches the 3h 39m headline.
+  var TODAY = [0,0,0,0,0,0,3,4,13,7,5,10,21,12,8,6,9,11,15,18,32,28,11,6];
+
+  // deterministic pseudo-random days, shaped like real ones (quiet overnight)
+  function makeDays(n, seed) {
+    var out = [], d, h;
+    var peakHour = [20, 12, 21][seed % 3];      // vary the shape between ranges
+    for (d = 0; d < n; d++) {
+      var day = [];
+      for (h = 0; h < 24; h++) {
+        var v = Math.abs(Math.sin((d + 1) * 12.9898 + (h + 1) * 78.233 + seed) * 43758.5453) % 1;
+        var awake = (h >= 7 && h <= 22);
+        var m = awake ? Math.round(4 + v * 30) : (h === 23 || h === 6 ? Math.round(v * 9) : 0);
+        var dist = Math.abs(h - peakHour);
+        if (dist <= 2) m += Math.round(16 * (1 - dist / 3));   // a real evening or lunch peak
+        day.push(m);
+      }
+      out.push(day);
+    }
+    return out;
+  }
+
+  var RANGES = [
+    { label: "today", days: [TODAY], compare: ["▼ 12% vs yesterday", "up"] },
+    { label: "this week", days: makeDays(7, 11), compare: ["▲ 4% vs last week", "down"] },
+    { label: "this month", days: makeDays(30, 23), compare: ["▼ 6% vs last month", "up"] }
+  ];
+
+  var band = document.getElementById("band");
+  var bcTotal = document.getElementById("bc-total");
+  var bcPeak = document.getElementById("bc-peak");
+  var bcUsed = document.getElementById("bc-used");
+  var bcRead = document.getElementById("bc-read");
+  var dTotal = document.getElementById("d-total");
+  var dDelta = document.getElementById("d-delta");
+  var dBusy = document.getElementById("d-busy");
+  var dSit = document.getElementById("d-sit");
+  var dLong = document.getElementById("d-long");
+  var dLate = document.getElementById("d-late");
+
+  var cur = 0, sel = -1, cols = [];
+
+  function fmt(mins) {
+    var m = Math.round(mins), h = Math.floor(m / 60);
+    return h > 0 ? h + "h " + (m % 60) + "m" : m + "m";
+  }
+  function hh(h) { return (h < 10 ? "0" : "") + h + ":00"; }
+
+  function aggregate(range) {
+    var hourly = [], h, i, total = 0;
+    for (h = 0; h < 24; h++) hourly.push(0);
+    range.days.forEach(function (day) {
+      for (h = 0; h < 24; h++) { hourly[h] += day[h]; total += day[h]; }
+    });
+    var avg = hourly.map(function (v) { return v / range.days.length; });
+    return { avg: avg, total: total, perDay: total / range.days.length };
+  }
+
+  function peakOf(avg) {
+    var p = 0;
+    for (var h = 1; h < 24; h++) if (avg[h] > avg[p]) p = h;
+    return p;
+  }
+
+  // sits: mirror InsightCalculator's merge rule on the hourly series
+  function sittings(avg) {
+    var count = 0, longest = 0, run = 0, late = 0, total = 0;
+    avg.forEach(function (m, h) {
+      total += m;
+      if (h >= 22) late += m;
+      if (m >= 1) { count++; run += m; if (run > longest) longest = run; }
+      else { run = 0; }
+    });
+    return { count: count, longest: longest, latePct: total > 0 ? Math.round(late / total * 100) : 0 };
+  }
+
+  function render(ri) {
+    var range = RANGES[ri], agg = aggregate(range), peak = peakOf(agg.avg);
+    var maxV = Math.max.apply(null, agg.avg) || 1;
+    var used = agg.avg.filter(function (m) { return m >= 1; }).length;
+    var s = sittings(agg.avg);
+
+    sel = -1;
+    bcRead.hidden = true;
+    bcRead.textContent = "";
+
+    cols.forEach(function (col, h) {
+      var pct = Math.max(2, Math.round(agg.avg[h] / maxV * 100));
+      col.style.height = pct + "%";
+      col.classList.remove("sel");
+      col.classList.toggle("peak", h === peak);
+      col.setAttribute("aria-label", hh(h) + " — " + fmt(agg.avg[h]));
+    });
+
+    bcTotal.textContent = fmt(agg.perDay);
+    bcPeak.textContent = hh(peak);
+    bcUsed.textContent = used + " / 24";
+    dTotal.textContent = fmt(agg.perDay);
+    dDelta.textContent = range.compare[0];
+    dDelta.className = "delta " + range.compare[1];
+    dBusy.textContent = hh(peak) + " — " + fmt(agg.avg[peak]);
+    dSit.textContent = s.count + " hour-slots in use";
+    dLong.textContent = fmt(s.longest) + " unbroken";
+    dLate.textContent = s.latePct + "% of use";
+  }
+
+  for (var h = 0; h < 24; h++) {
+    (function (hour) {
+      var col = document.createElement("span");
+      col.addEventListener("click", function () {
+        var agg = aggregate(RANGES[cur]), peak = peakOf(agg.avg), m = agg.avg[hour];
+        if (sel === hour) {
+          this.classList.remove("sel");
+          sel = -1;
+          bcRead.hidden = true;
+          bcRead.textContent = "";
+          return;
+        }
+        if (sel >= 0) cols[sel].classList.remove("sel");
+        sel = hour;
+        this.classList.add("sel");
+        bcRead.hidden = false;
+        bcRead.textContent = m >= 1
+          ? hh(hour) + " — " + fmt(m) + (hour === peak ? " · peak hour" : "")
+          : hh(hour) + " — the screen was off";
+      });
+      band.appendChild(col);
+      cols.push(col);
+    })(h);
+  }
+
+  document.getElementById("range-seg").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    Array.prototype.forEach.call(this.querySelectorAll("button"), function (x) {
+      x.classList.remove("on");
+    });
+    b.classList.add("on");
+    cur = Number(b.dataset.r);
+    render(cur);
+  });
+
+  render(0);
+})();
+
+/* ================= DEMO 2 · risk gate ================= */
+(function riskGate() {
+  var el = function (id) { return document.getElementById(id); };
+  var side = "buy";
+
+  el("side-buy").addEventListener("click", function () {
+    side = "buy"; this.classList.add("on"); el("side-sell").classList.remove("on"); run();
+  });
+  el("side-sell").addEventListener("click", function () {
+    side = "sell"; this.classList.add("on"); el("side-buy").classList.remove("on"); run();
+  });
+  ["g-entry", "g-stop", "g-target", "g-maxloss", "g-qty", "g-window"].forEach(function (id) {
+    el(id).addEventListener("input", run);
+    el(id).addEventListener("change", run);
+  });
+
+  function val(id) { return parseFloat(el(id).value); }
+  function money(v) { return "$" + (Math.abs(v) < 0.005 ? "0" : v.toFixed(2)); }
+
+  function paint(pass, checks, why) {
+    el("verdict").className = "verdict " + (pass ? "pass" : "block");
+    el("v-pill").textContent = pass ? "PASS" : "BLOCK";
+    el("v-list").innerHTML = checks.map(function (c) {
+      return '<li class="' + c[0] + '">' + c[1] + "</li>";
+    }).join("");
+    el("v-why").textContent = why;
+  }
+
+  function run() {
+    if (side === "sell") {
+      paint(true,
+        [["ok", "Side is SELL — an exit is never blocked."],
+         ["ok", "No day limit, window or losing streak can hold it."]],
+        "The broker still asks for a ticket and a yes; the gate itself steps aside.");
+      return;
+    }
+
+    var entry = val("g-entry"), stop = val("g-stop"), target = val("g-target");
+    var maxLoss = val("g-maxloss"), qty = val("g-qty");
+    var fresh = parseFloat(el("g-fresh").textContent);
+    var win = el("g-window").value;
+    var checks = [], pass = true;
+
+    function chk(ok, text) {
+      checks.push([ok ? "ok" : "no", text]);
+      if (!ok) pass = false;
+    }
+
+    var bad = [entry, stop, target, maxLoss, qty].some(function (n) {
+      return !isFinite(n) || n <= 0;
+    });
+    if (bad) {
+      paint(false, [["no", "A field is empty or not a positive number."]],
+        "The gate refuses malformed orders before it looks at risk at all.");
+      return;
+    }
+
+    var ref = Math.max(entry, fresh);
+    var riskPer = ref - stop;
+    var loss = riskPer > 0 ? riskPer * qty : Infinity;
+    var reward = target - entry;
+    var rr = riskPer > 0 ? reward / riskPer : Infinity;
+
+    chk(stop < ref, "stop " + money(stop) + " is below the reference " + money(ref));
+    chk(riskPer > 0 && loss <= maxLoss + 1e-9,
+        "loss at stop " + (isFinite(loss) ? money(loss) : "∞") + " within max " + money(maxLoss) +
+        "  (" + qty + " × " + (riskPer > 0 ? money(riskPer) : "—") + ")");
+    chk(isFinite(rr) && rr >= 1,
+        "reward:risk " + (isFinite(rr) ? rr.toFixed(2) : "∞") + " meets 1.00");
+    chk(win === "ok",
+        "entry time " + (win === "early" ? "09:31 is before the 09:45 window"
+                                         : win === "late" ? "15:44 is after the 15:30 window"
+                                         : "10:14 is inside the window"));
+
+    paint(pass, checks, pass
+      ? "Cleared for a ticket. Sizing and the daily ledger still apply downstream."
+      : "No order is shown. Fix the failed checks — the verdict is recorded either way.");
+  }
+
+  run();
+})();
+
+/* ================= DEMO 3 · filmstrip scrubber ================= */
+(function filmstrip() {
+  var img = document.getElementById("film-img");
+  var fill = document.getElementById("film-fill");
+  var knob = document.getElementById("film-knob");
+  var track = document.getElementById("film-track");
+  var tc = document.getElementById("film-tc");
+  var playBtn = document.getElementById("film-play");
+  var title = document.getElementById("film-title");
+  var text = document.getElementById("film-text");
+
+  var N = 14, DUR = 7.0;
+  var CHAPTERS = [
+    { at: 0.0, t: "Raise", p: "The head lifts at rest. One point — the mouth corner — is both hinge and outline at once, so the mouth is sealed by construction." },
+    { at: 1.8, t: "Open", p: "The jaw opens above the object. The coconut never moves; the head travels down to it." },
+    { at: 3.0, t: "Sink in", p: "Teeth enter from both jaws. The bite is done by draw order: the object tucks under the upper lip, and the teeth paint last so they pierce it." },
+    { at: 4.1, t: "Crack", p: "Impact. Camera shake, the shell gives. The sound here is a sub-bass drop with a transient crack, synthesized in numpy." },
+    { at: 5.5, t: "Crush", p: "Shards settle and the reading lands: 335+ kg. Seven seconds, rendered frame by frame in Python." }
+  ];
+
+  var pos = 0, playing = false, raf = 0, last = 0;
+
+  function frameSrc(t) {
+    var i = Math.max(0, Math.min(N - 1, Math.round(t / DUR * (N - 1))));
+    return "media/frames/f" + (i < 10 ? "0" + i : i) + ".jpg";
+  }
+  function chapterAt(t) {
+    var c = CHAPTERS[0];
+    CHAPTERS.forEach(function (ch) { if (t >= ch.at) c = ch; });
+    return c;
+  }
+  function draw() {
+    var pct = pos / DUR * 100;
+    fill.style.width = pct + "%";
+    knob.style.left = pct + "%";
+    tc.textContent = pos.toFixed(1) + "s";
+    track.setAttribute("aria-valuenow", pos.toFixed(1));
+    var src = frameSrc(pos);
+    if (img.getAttribute("src") !== src) img.src = src;
+    var c = chapterAt(pos);
+    if (title.textContent !== c.t) title.textContent = c.t;
+    if (text.textContent !== c.p) text.textContent = c.p;
+  }
+  function setPos(t) { pos = Math.max(0, Math.min(DUR, t)); draw(); }
+
+  function tick(now) {
+    if (!playing) return;
+    if (last) setPos(pos + (now - last) / 1000);
+    last = now;
+    if (pos >= DUR) { playing = false; playBtn.textContent = "▶"; return; }
+    raf = requestAnimationFrame(tick);
+  }
+  function toggle() {
+    playing = !playing;
+    playBtn.textContent = playing ? "❚❚" : "▶";
+    if (playing) {
+      if (pos >= DUR) setPos(0);
+      last = 0;
+      raf = requestAnimationFrame(tick);
+    } else {
+      cancelAnimationFrame(raf);
+    }
+  }
+  playBtn.addEventListener("click", toggle);
+
+  function posFromX(clientX) {
+    var r = track.getBoundingClientRect();
+    return Math.max(0, Math.min(1, (clientX - r.left) / r.width)) * DUR;
+  }
+  var dragging = false;
+  track.addEventListener("pointerdown", function (e) {
+    dragging = true;
+    if (playing) { playing = false; playBtn.textContent = "▶"; cancelAnimationFrame(raf); }
+    track.setPointerCapture(e.pointerId);
+    setPos(posFromX(e.clientX));
+  });
+  track.addEventListener("pointermove", function (e) {
+    if (dragging) setPos(posFromX(e.clientX));
+  });
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    setPos(posFromX(e.clientX));
+  }
+  track.addEventListener("pointerup", endDrag);
+  track.addEventListener("pointercancel", endDrag);
+  track.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") { e.preventDefault(); setPos(pos + 0.35); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); setPos(pos - 0.35); }
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggle(); }
+  });
+
+  draw();
 })();
 </script>
 </body>
