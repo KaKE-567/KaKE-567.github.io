@@ -1,0 +1,520 @@
+<title>KaKE-567</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Developer portfolio for KaKE-567: FrostTime, a zero-drain Android screen time monitor written in Kotlin and Jetpack Compose; Python-generated vertical videos with a rigged 2D character and fully synthesized sound; and a paper-trading desk of assistant skills with a hard risk gate. One dark, instrument-style page; every link points to GitHub.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap">
+
+<style>
+/* ---------------------------------------------------------------------------
+   KaKE-567 · developer portfolio
+   Layout concept: a single-scroll instrument panel. Sections are separated by
+   hairline rules and tick-labels, the way FrostTime's console reads — no card
+   grids. Colour is semantic, taken from the app's shipped theme: ice blue is a
+   person's action (links, buttons), mint is what the instrument measured.
+   Dark-only on purpose: the subject app ships no light mode either.
+--------------------------------------------------------------------------- */
+:root {
+  --bg:          #10161E;   /* Paper3 — the deep well */
+  --raised:      #1B2530;   /* Paper */
+  --raised-2:    #243040;   /* Paper2 */
+  --ink:         #E9F0F6;
+  --ink-dim:     #C0CDD8;
+  --muted:       #9FB1BF;
+  --rule:        #3A4A58;
+  --rule-strong: #54677A;
+  --ice:         #9FD8FF;   /* a person's action */
+  --ice-ink:     #06131E;
+  --mint:        #7EE3C3;   /* what the instrument measured */
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Outfit", "Segoe UI", system-ui, sans-serif;
+  font-size: 16.5px;
+  line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+.wrap {
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+h1, h2, h3 { font-family: "Space Grotesk", "Outfit", sans-serif; }
+
+p { max-width: 65ch; }
+
+a { color: var(--ice); }
+
+/* ---- top bar ---- */
+.topbar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 22px 0;
+}
+.topbar .id {
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+/* ---- hero ---- */
+.hero { padding-block: clamp(48px, 9vw, 96px) 64px; }
+.eyebrow {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 18px;
+}
+.eyebrow b { color: var(--mint); font-weight: 500; }
+.hero h1 {
+  font-size: clamp(38px, 7.5vw, 68px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.06;
+  margin: 0 0 20px;
+  text-wrap: balance;
+  max-width: 14ch;
+}
+.hero .sub {
+  font-size: 18.5px;
+  color: var(--ink-dim);
+  margin: 0 0 30px;
+  max-width: 56ch;
+}
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+
+.btn {
+  display: inline-block;
+  background: var(--ice);
+  color: var(--ice-ink);
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  padding: 10px 22px;
+  border-radius: 6px;
+  border: 1px solid var(--ice);
+}
+.btn:hover { background: #BDE4FF; }
+.btn.ghost {
+  background: transparent;
+  color: var(--ice);
+}
+.btn.ghost:hover { background: rgba(159, 216, 255, 0.1); }
+
+/* ---- the hourly band (ported from FrostTime's HourBand) ---- */
+.band-block { margin-top: 56px; }
+.band {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 96px;
+  border-bottom: 1px solid var(--rule-strong);
+}
+.band span {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 2px;
+  height: var(--h, 2px);
+  background: rgba(159, 216, 255, 0.38); /* a used hour: cool blue */
+  transform-origin: bottom;
+  animation: grow 620ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+  animation-delay: calc(var(--i) * 22ms);
+}
+.band span.peak { background: var(--mint); }
+@keyframes grow { from { transform: scaleY(0); } }
+.band-caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin-top: 10px;
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.band-caption b { color: var(--mint); font-weight: 500; }
+
+/* ---- sections ---- */
+section {
+  border-top: 1px solid var(--rule);
+  padding-block: 56px 64px;
+}
+.tick {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+.tick b { color: var(--mint); font-weight: 600; margin-right: 10px; }
+section h2 {
+  font-size: clamp(28px, 5vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+section h2 img { width: 40px; height: 40px; border-radius: 8px; }
+.lede { font-size: 18px; color: var(--ink-dim); margin: 0 0 26px; max-width: 60ch; }
+.lede b { color: var(--mint); font-weight: 500; font-variant-numeric: tabular-nums; }
+section p { color: var(--ink-dim); margin: 0 0 18px; }
+section p strong { color: var(--ink); font-weight: 500; }
+
+/* ---- facts: tabular reading rows ---- */
+.facts { margin: 30px 0 30px; border-bottom: 1px solid var(--rule); }
+.facts > div {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 4px 20px;
+  padding: 9px 0;
+  border-top: 1px solid var(--rule);
+}
+.facts dt {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-top: 3px;
+}
+.facts dd {
+  margin: 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 480px) {
+  .facts > div { grid-template-columns: 1fr; padding: 8px 0; }
+}
+
+/* ---- pull quote ---- */
+blockquote {
+  margin: 30px 0;
+  padding: 4px 0 4px 22px;
+  border-left: 2px solid var(--mint);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  color: var(--ink);
+  max-width: 30ch;
+}
+blockquote small {
+  display: block;
+  margin-top: 8px;
+  font-family: "Outfit", sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+/* ---- project links ---- */
+.plinks { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 26px; }
+.plinks a {
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+}
+.plinks a:hover { text-decoration: underline; }
+.plinks span { color: var(--muted); font-size: 14px; align-self: center; }
+
+/* ---- media ---- */
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin: 30px 0 12px;
+}
+.media-grid figure { margin: 0; min-width: 0; }
+.media-grid video {
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 9 / 16;
+  display: block;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--raised);
+}
+.media-grid figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 320px;
+}
+.strip { margin: 26px 0 8px; }
+.strip img {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+.strip figcaption, .media-note {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---- footer ---- */
+footer {
+  border-top: 1px solid var(--rule);
+  padding-block: 36px 64px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.legend { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 0 0 14px; }
+.key { display: inline-flex; align-items: center; gap: 8px; }
+.key i {
+  width: 10px; height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.key.person i { background: var(--ice); }
+.key.data i { background: var(--mint); }
+
+:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .band span { animation: none; }
+}
+
+@media (max-width: 560px) {
+  .media-grid { gap: 14px; }
+  .hero { padding-block: 40px 48px; }
+  .band-block { margin-top: 44px; }
+}
+</style>
+
+<div class="wrap">
+
+  <nav class="topbar">
+    <a class="id" href="#top">KaKE-567</a>
+    <a href="https://github.com/KaKE-567" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+
+  <header class="hero" id="top">
+    <p class="eyebrow"><b>KaKE-567</b> · Android · Creative code · Systems</p>
+    <h1>Small tools that measure things.</h1>
+    <p class="sub">
+      A screen time monitor that idles at zero. Videos rendered frame by frame from code.
+      A trading desk built to refuse bad orders. Three projects, all built from scratch,
+      all on GitHub.
+    </p>
+    <div class="cta-row">
+      <a class="btn" href="#frosttime">View the work</a>
+      <a class="btn ghost" href="https://github.com/KaKE-567" target="_blank" rel="noopener">github.com/KaKE-567 ↗</a>
+    </div>
+
+    <div class="band-block" aria-hidden="true">
+      <div class="band">
+        <span style="--h:2px;  --i:0"></span><span style="--h:2px;  --i:1"></span><span style="--h:2px;  --i:2"></span><span style="--h:2px;  --i:3"></span>
+        <span style="--h:2px;  --i:4"></span><span style="--h:2px;  --i:5"></span><span style="--h:10%; --i:6"></span><span style="--h:45%; --i:7"></span>
+        <span style="--h:26%; --i:8"></span><span style="--h:19%; --i:9"></span><span style="--h:13%; --i:10"></span><span style="--h:29%; --i:11"></span>
+        <span style="--h:71%; --i:12"></span><span style="--h:39%; --i:13"></span><span style="--h:23%; --i:14"></span><span style="--h:16%; --i:15"></span>
+        <span style="--h:26%; --i:16"></span><span style="--h:35%; --i:17"></span><span style="--h:48%; --i:18"></span><span style="--h:58%; --i:19"></span>
+        <span class="peak" style="--h:100%; --i:20"></span><span style="--h:84%; --i:21"></span><span style="--h:45%; --i:22"></span><span style="--h:19%; --i:23"></span>
+      </div>
+      <p class="band-caption">
+        <span>Measured <b>3h 39m</b></span>
+        <span>Peak hour <b>20:00</b></span>
+        <span>Hours in use <b>18 / 24</b></span>
+      </p>
+    </div>
+  </header>
+
+  <section id="frosttime">
+    <p class="tick"><b>01</b> Flagship · Android</p>
+    <h2><img src="media/frosttime-icon.png" alt="">FrostTime</h2>
+    <p class="lede">
+      A bare-metal screen time monitor for Android. No background service, no accessibility
+      listener, no cloud sync — it reads what the system already logged when you open it,
+      and idles at <b>0.0%</b> battery.
+    </p>
+
+    <dl class="facts">
+      <div><dt>Platform</dt><dd>Android 8.0+ · Kotlin · Jetpack Compose, Material 3</dd></div>
+      <div><dt>Root</dt><dd>Optional, via libsu — Magisk / KernelSU / APatch</dd></div>
+      <div><dt>Shipped</dt><dd>v1.2.0 · eight releases · CI builds debug and signed release APKs on every push</dd></div>
+      <div><dt>Code</dt><dd>~4,300 lines of Kotlin · 18 JVM unit tests · Apache-2.0</dd></div>
+    </dl>
+
+    <p>
+      Most screen time apps burn 3–8% of battery a day running services and accessibility
+      listeners around the clock. FrostTime runs nothing in the background: Android already
+      records every foreground transition, so the app reads that event stream on demand,
+      computes the day, and gets out of the way.
+    </p>
+    <p>
+      <strong>The core is two pure-Kotlin classes kept free of Android types</strong> so the
+      arithmetic runs in ordinary JVM tests: <em>SessionAccumulator</em> turns the
+      <code>UsageEvents</code> stream into per-app, per-hour foreground time, and
+      <em>InsightCalculator</em> merges stretches into sittings — two opens within sixty
+      seconds are one sitting, the launcher is a pass-through rather than a destination,
+      and anything under fifteen seconds is a transition, not a session. Android's event
+      constants are passed in as plain ints because the Android class they live on can't
+      load in a JVM test.
+    </p>
+    <p>
+      The interface follows the same discipline as the engine. It reads as an instrument's
+      notebook: hairline rules, tabular figures, one measured value set large in Outfit.
+      Colour carries meaning everywhere — ice blue marks a person's action, mint marks what
+      the device measured. The hourly band below is the app's signature chart, ported to
+      this page.
+    </p>
+
+    <blockquote>
+      A record that twitches while you read it is worse than a still one.
+      <small>— comment in HourBand.kt: the chart grows once, then never re-animates on the ten-second refresh</small>
+    </blockquote>
+
+    <p>
+      Release hygiene is enforced, not promised: a CI release without a real keystore
+      produces an unsigned APK rather than one silently signed with the debug key, and
+      unit tests run before any APK is built on every push.
+    </p>
+
+    <div class="plinks">
+      <a href="https://github.com/KaKE-567/FrostTime" target="_blank" rel="noopener">Repository →</a>
+      <a href="https://github.com/KaKE-567/FrostTime/releases" target="_blank" rel="noopener">Releases →</a>
+      <span>README covers the full screen list and build steps.</span>
+    </div>
+  </section>
+
+  <section id="reels">
+    <p class="tick"><b>02</b> Creative code · Python</p>
+    <h2>Reels from code</h2>
+    <p class="lede">
+      Vertical videos rendered frame by frame in Python — no stock footage, no editor,
+      no sample packs. About <b>1,300</b> lines across four scripts.
+    </p>
+
+    <div class="media-grid">
+      <figure>
+        <video src="media/lab_episode.mp4" muted loop autoplay playsinline controls></video>
+        <figcaption>The bite episode: a rigged 2D character, 720×1280 @ 30fps, sound synthesized from oscillators. Tap the video for sound.</figcaption>
+      </figure>
+      <figure>
+        <video src="media/demo_reel.mp4" muted loop autoplay playsinline controls></video>
+        <figcaption>A text-and-motion reel: eased type, Ken Burns drift, transitions cut to the beat.</figcaption>
+      </figure>
+    </div>
+
+    <p>
+      <strong>Every sound is built, not sampled.</strong> Whooshes are filtered noise
+      sweeps, impacts are a sub-bass drop with a transient crack, the end card is an FM
+      bell — all numpy, written straight to WAV, so the cut lands exactly on the sound
+      instead of being nudged to fit a stock clip.
+    </p>
+    <p>
+      The character is hand-rigged: a head built from arcs that stays sealed at rest
+      because one point — the mouth corner — is simultaneously the jaw hinge and the
+      endpoint of both head outlines. The bite itself is done by draw order: the object
+      tucks under the upper lip, and the teeth are painted last so they pierce it.
+    </p>
+
+    <figure class="strip">
+      <img src="media/bite-strip.png" alt="Fourteen frames of the bite animation, from raised head to crushed coconut" loading="lazy">
+      <figcaption>Fourteen frames of the bite: raise, open wide above the object, sink in from both jaws, crush.</figcaption>
+    </figure>
+  </section>
+
+  <section id="desk">
+    <p class="tick"><b>03</b> Systems · Workflow engineering</p>
+    <h2>A trading desk that can refuse you</h2>
+    <p class="lede">
+      Fifteen linked assistant skills that run a complete trading workflow on free data —
+      and are built to stop the human as much as the machine. Runs in
+      <b>paper mode</b>; nothing real is at stake.
+    </p>
+
+    <dl class="facts">
+      <div><dt>Pipeline</dt><dd>Scanner → news → entry timer → exit planner → Monte Carlo → sizer → risk gate → broker</dd></div>
+      <div><dt>Data</dt><dd>Free sources only: Yahoo bars, SEC EDGAR filings, House Clerk trade disclosures</dd></div>
+      <div><dt>Simulation</dt><dd>10,000 Monte Carlo sessions per trade, plus every past session where the setup fired</dd></div>
+      <div><dt>Execution</dt><dd>Paper by default · every order shown as a ticket · approval asked twice, recorded word for word</dd></div>
+    </dl>
+
+    <p>
+      The pieces are deliberately separate. A scanner sweeps for setups, a news monitor
+      reads headlines and 8-K filings, an entry timer watches bars and calls the moment,
+      an exit planner sets the stop before the entry exists, and a time machine replays
+      the trade ten thousand times before anything is risked. Sizing, risk checks and
+      execution are their own skills with their own ledgers.
+    </p>
+    <p>
+      <strong>The risk manager is the point of the system.</strong> It blocks planless
+      entries, oversized positions, revenge trades and out-of-window orders, and records
+      every verdict — the broker skill refuses to even show an order that never passed.
+      Discipline is encoded once, in code, so it holds on the days the human doesn't
+      feel like it.
+    </p>
+
+    <blockquote>
+      Getting out is never blocked by a day limit.
+      <small>— the risk manager's one asymmetry: exits always pass, entries earn their way in</small>
+    </blockquote>
+  </section>
+
+  <section id="about">
+    <p class="tick">About</p>
+    <h2>How the work gets built</h2>
+    <p>
+      I like tools that measure things: what a phone actually did, what a video is made
+      of, what a trade is allowed to risk. The through-line across all three projects is
+      writing the boring parts on purpose — aggregation code you can unit-test on the JVM,
+      release pipelines that refuse to ship a debug-signed APK, risk gates that log their
+      verdicts.
+    </p>
+    <p>
+      Kotlin and Jetpack Compose for apps; Python for everything I render; Gradle and
+      GitHub Actions for the plumbing. Motion is quiet by design — short ease-out fades,
+      bars that grow once, nothing that loops or bounces.
+    </p>
+  </section>
+
+  <section id="contact">
+    <p class="tick">Contact</p>
+    <h2>The code is the record</h2>
+    <p>
+      Everything above lives on GitHub — sources, releases, CI logs and unit tests
+      included. Look around; the history is part of the work.
+    </p>
+    <div class="cta-row" style="margin-top: 22px;">
+      <a class="btn" href="https://github.com/KaKE-567" target="_blank" rel="noopener">github.com/KaKE-567 ↗</a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="legend">
+      <span class="key person"><i></i>Ice blue — a person's action</span>
+      <span class="key data"><i></i>Mint — what the instrument measured</span>
+    </div>
+    <p style="max-width: 60ch;">
+      The same rule FrostTime's theme enforces, applied to this page. Single HTML file,
+      no framework.
+    </p>
+  </footer>
+
+</div>
