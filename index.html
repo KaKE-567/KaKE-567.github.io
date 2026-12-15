@@ -146,6 +146,33 @@ body::before {                      /* paints the safe-area strip above the stic
 }
 .snav a.on { color: var(--ink); border-bottom-color: var(--mint); }
 .snav a:hover { color: var(--ink); }
+.snav .progress {                    /* scroll progress as a mint hairline under the nav */
+  position: absolute; left: 0; bottom: -1px; height: 1px; width: 0%;
+  background: var(--mint); z-index: 21; transition: none;
+}
+
+/* ---- scroll choreography ----
+   Everything is visible at rest; the observer only *adds* a small entrance.
+   Reduced motion gets none of it. */
+.rv {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rv {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 620ms cubic-bezier(0.2, 0.7, 0.3, 1),
+                transform 620ms cubic-bezier(0.2, 0.7, 0.3, 1);
+    transition-delay: var(--d, 0ms);
+    will-change: opacity, transform;
+  }
+  .rv.in { opacity: 1; transform: none; }
+}
+
+section { position: relative; }
+
+/* counters tick up when they first enter */
+.num { font-variant-numeric: tabular-nums; }
 
 /* ---- sections ---- */
 section { padding-block: 48px 56px; border-bottom: 1px solid var(--rule); }
@@ -170,7 +197,9 @@ section p strong { color: var(--ink); font-weight: 500; }
   border: 1px solid var(--rule-strong); border-radius: 10px;
   background: var(--well); overflow: hidden; margin-block: 24px;
   box-shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 18px 40px -28px rgba(0,0,0,0.9);
+  transition: border-color 400ms ease-out;
 }
+.demo:hover { border-color: var(--rule-strong); border-color: #5E7488; }
 .demo-bar {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   padding: 9px 13px; border-bottom: 1px solid var(--rule); background: var(--raised);
@@ -391,13 +420,13 @@ footer p { max-width: 58ch; margin: 0; }
 
   <header class="hero" id="top">
     <p class="eyebrow"><b>KaKE-567</b> · Android · Creative code · Systems</p>
-    <h1>Small tools that measure things.<span class="cursor" aria-hidden="true"></span></h1>
-    <p class="sub">
+    <h1 class="rv">Small tools that measure things.<span class="cursor" aria-hidden="true"></span></h1>
+    <p class="sub rv" style="--d:90ms">
       A screen time monitor that idles at zero. Videos rendered frame by frame from
       Python. A trading desk built to refuse bad orders. The three demos below are the
       real work, running — switch a range, trip a gate, scrub a frame.
     </p>
-    <div class="cta-row">
+    <div class="cta-row rv" style="--d:180ms">
       <a class="btn" href="#frosttime">Run the demos</a>
       <a class="btn ghost" href="https://github.com/KaKE-567" target="_blank" rel="noopener">github.com/KaKE-567 ↗</a>
     </div>
@@ -410,20 +439,21 @@ footer p { max-width: 58ch; margin: 0; }
       <a href="#reels">Reels</a>
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
+      <span class="progress" id="sprogress" aria-hidden="true"></span>
     </div>
   </nav>
 
   <section id="frosttime">
     <p class="tick"><b>01</b> Flagship · Android</p>
-    <h2>FrostTime</h2>
-    <p class="lede">
+    <h2 class="rv">FrostTime</h2>
+    <p class="lede rv" style="--d:80ms">
       A bare-metal screen time monitor for Android: no background service, no
       accessibility listener, no cloud sync. It reads what the system already logged
       when you open it, and idles at <b>0.0%</b> battery. <strong>Below is its
       dashboard, running on this page.</strong>
     </p>
 
-    <div class="demo">
+    <div class="demo rv" style="--d:140ms">
       <div class="demo-bar">
         <span class="tag">FrostTime · dashboard sim</span>
         <span class="spacer"></span>
@@ -435,7 +465,7 @@ footer p { max-width: 58ch; margin: 0; }
       </div>
       <div class="dash">
         <div class="dash-hero">
-          <span class="big" id="d-total">3h 39m</span>
+          <span class="big num" id="d-total" data-count="219" data-fmt="hm">0m</span>
           <span class="unit">measured screen time</span>
           <span class="delta up" id="d-delta">▼ 12% vs yesterday</span>
         </div>
@@ -464,10 +494,10 @@ footer p { max-width: 58ch; margin: 0; }
       <div><dt>Platform</dt><dd>Android 8.0+ · Kotlin · Jetpack Compose, Material 3</dd></div>
       <div><dt>Root</dt><dd>Optional, via libsu — Magisk / KernelSU / APatch</dd></div>
       <div><dt>Shipped</dt><dd>v1.2.0 · eight releases · CI builds debug and signed release APKs on every push</dd></div>
-      <div><dt>Code</dt><dd>~4,300 lines of Kotlin · 18 JVM unit tests · Apache-2.0</dd></div>
+      <div><dt>Code</dt><dd><span class="num" data-count="4300" data-fmt="k">0</span> lines of Kotlin · <span class="num" data-count="18">0</span> JVM unit tests · Apache-2.0</dd></div>
     </dl>
 
-    <p>
+    <p class="rv">
       <strong>The core is two pure-Kotlin classes kept free of Android types</strong> so
       the arithmetic runs in ordinary JVM tests. <em>SessionAccumulator</em> turns the
       <code>UsageEvents</code> stream into per-app, per-hour foreground time;
@@ -477,12 +507,12 @@ footer p { max-width: 58ch; margin: 0; }
       passed in as plain ints because the class they live on cannot load in a JVM test.
     </p>
 
-    <blockquote>
+    <blockquote class="rv">
       A record that twitches while you read it is worse than a still one.
       <small>— HourBand.kt. The chart grows once, then never re-animates on the ten-second refresh.</small>
     </blockquote>
 
-    <p>
+    <p class="rv">
       Release hygiene is enforced rather than promised: a CI release without a real
       keystore produces an unsigned APK instead of one silently signed with the debug
       key, and unit tests run before any APK is built on every push.
@@ -497,14 +527,14 @@ footer p { max-width: 58ch; margin: 0; }
 
   <section id="desk">
     <p class="tick"><b>02</b> Systems · Workflow engineering</p>
-    <h2>A trading desk that can refuse you</h2>
-    <p class="lede">
+    <h2 class="rv">A trading desk that can refuse you</h2>
+    <p class="lede rv" style="--d:80ms">
       Fifteen linked assistant skills running a full trading workflow on free data, in
       <b>paper mode</b>. The heart is a risk manager that blocks planless, oversized or
       revenge orders and records every verdict. <strong>Try to trip it:</strong>
     </p>
 
-    <div class="demo">
+    <div class="demo rv" style="--d:140ms">
       <div class="demo-bar">
         <span class="tag">Risk gate · live</span>
         <span class="spacer"></span>
@@ -549,14 +579,14 @@ footer p { max-width: 58ch; margin: 0; }
       </p>
     </div>
 
-    <blockquote>
+    <blockquote class="rv">
       Getting out is never blocked by a day limit.
       <small>— the risk manager's one asymmetry: exits always pass, entries earn their way in.</small>
     </blockquote>
 
-    <p>
+    <p class="rv">
       The pieces are deliberately separate: scanner → news → entry timer → exit planner
-      → a Monte Carlo time machine that replays each trade 10,000 times before anything
+      → a Monte Carlo time machine that replays each trade <span class="num" data-count="10000">0</span> times before anything
       is risked → sizer → risk gate → broker. Every order is shown as a ticket, and
       approval is asked twice and recorded word for word. Discipline is encoded once, in
       code, so it holds on the days the human does not feel like it.
@@ -565,8 +595,8 @@ footer p { max-width: 58ch; margin: 0; }
 
   <section id="reels">
     <p class="tick"><b>03</b> Creative code · Python</p>
-    <h2>Reels from code</h2>
-    <p class="lede">
+    <h2 class="rv">Reels from code</h2>
+    <p class="lede rv" style="--d:80ms">
       Vertical video rendered frame by frame in Python — no stock footage, no editor, no
       sample packs. About <b>1,300</b> lines across four scripts. <strong>Scrub the
       episode:</strong>
@@ -588,7 +618,7 @@ footer p { max-width: 58ch; margin: 0; }
       </div>
     </div>
 
-    <p>
+    <p class="rv">
       <strong>Every sound is built, not sampled.</strong> Whooshes are filtered noise
       sweeps, the crack is a sub-bass drop with a transient, the end card is an FM bell;
       all numpy, written straight to WAV, so the cut lands exactly on the sound. The
@@ -598,11 +628,11 @@ footer p { max-width: 58ch; margin: 0; }
     </p>
 
     <div class="media-grid">
-      <figure>
+      <figure class="rv">
         <video src="media/lab_episode.mp4" muted loop autoplay playsinline controls></video>
         <figcaption>The full episode: 7 seconds at 1440×2560, sound included. Tap for audio.</figcaption>
       </figure>
-      <figure>
+      <figure class="rv">
         <video src="media/demo_reel.mp4" muted loop autoplay playsinline controls></video>
         <figcaption>A text-and-motion reel: eased type, Ken Burns drift, cuts on the beat.</figcaption>
       </figure>
@@ -611,14 +641,14 @@ footer p { max-width: 58ch; margin: 0; }
 
   <section id="about">
     <p class="tick">About</p>
-    <h2>How the work gets built</h2>
-    <p>
+    <h2 class="rv">How the work gets built</h2>
+    <p class="rv">
       I like tools that measure things: what a phone actually did, what a video is made
       of, what a trade is allowed to risk. The through-line is writing the boring parts
       on purpose — aggregation code you can unit-test on the JVM, release pipelines that
       refuse to ship a debug-signed APK, risk gates that log their verdicts.
     </p>
-    <p>
+    <p class="rv">
       Kotlin and Jetpack Compose for apps; Python for everything I render; Gradle and
       GitHub Actions for the plumbing. Motion is quiet by design: short ease-out fades,
       bars that grow once, nothing that loops or bounces.
@@ -627,8 +657,8 @@ footer p { max-width: 58ch; margin: 0; }
 
   <section id="contact">
     <p class="tick">Contact</p>
-    <h2>The code is the record</h2>
-    <p>
+    <h2 class="rv">The code is the record</h2>
+    <p class="rv">
       Everything above lives on GitHub — sources, releases, CI logs and unit tests
       included. Look around; the history is part of the work.
     </p>
@@ -642,7 +672,7 @@ footer p { max-width: 58ch; margin: 0; }
       <span class="key person"><i></i>Ice blue — a person's action</span>
       <span class="key data"><i></i>Mint — what the instrument measured</span>
     </div>
-    <p>The same rule FrostTime's theme enforces, applied to this page. One HTML file, no framework.</p>
+    <p class="rv">The same rule FrostTime's theme enforces, applied to this page. One HTML file, no framework.</p>
   </footer>
 
 </div>
@@ -982,6 +1012,100 @@ var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
 
   run();
+})();
+
+/* ---- scroll choreography ----
+   Reveals start from a visible state in the CSS sense: without JS, or with
+   reduced motion, nothing is ever hidden. The observer only adds .in. */
+(function choreography() {
+  var progress = document.getElementById("sprogress");
+  var items = Array.prototype.slice.call(document.querySelectorAll(".rv"));
+  var counters = Array.prototype.slice.call(document.querySelectorAll(".num[data-count]"));
+  var demos = Array.prototype.slice.call(document.querySelectorAll(".demo"));
+
+  // counters: tick from 0 to target when first shown; formats: plain, k, hm
+  function fmtN(n, f) {
+    if (f === "k") return n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, "") + "k" : String(n);
+    if (f === "hm") {
+      var h = Math.floor(n / 60);
+      return h > 0 ? h + "h " + (n % 60) + "m" : n + "m";
+    }
+    return n.toLocaleString("en-US");
+  }
+  function runCounter(el) {
+    var target = parseInt(el.dataset.count, 10), f = el.dataset.fmt || "";
+    el.dataset.countered = "1";
+    if (reduced) { el.textContent = fmtN(target, f); return; }
+    var t0 = performance.now(), DUR = 900;
+    function step(now) {
+      var k = Math.min(1, (now - t0) / DUR);
+      var eased = 1 - Math.pow(1 - k, 3);          // ease-out cubic
+      el.textContent = fmtN(Math.round(target * eased), f);
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  if (!("IntersectionObserver" in window) || reduced) {
+    items.forEach(function (el) { el.classList.add("in"); });
+    counters.forEach(function (el) { el.textContent = fmtN(parseInt(el.dataset.count, 10), el.dataset.fmt || ""); });
+    if (progress) progress.style.width = "100%";
+    return;
+  }
+
+  var seen = new WeakSet();
+  function triggerCounters(root) {
+    var list = [];
+    if (root.matches && root.matches(".num[data-count]")) list.push(root);
+    if (root.querySelectorAll) {
+      list = list.concat(Array.prototype.slice.call(root.querySelectorAll(".num[data-count]")));
+    }
+    list.forEach(function (el) {
+      if (seen.has(el)) return;
+      seen.add(el);
+      runCounter(el);
+    });
+  }
+
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("in");
+      triggerCounters(e.target);        // counters inside a revealed block tick too
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+
+  items.forEach(function (el) { io.observe(el); });
+  // counters that are not inside any .rv block still get their own observer
+  counters.forEach(function (el) {
+    var parentRv = el.closest ? el.closest(".rv") : null;
+    if (!parentRv) io.observe(el);
+  });
+
+  // scroll progress hairline
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      var f = max > 0 ? window.scrollY / max : 1;
+      if (progress) progress.style.width = (f * 100).toFixed(2) + "%";
+      // gentle parallax: demos drift up slightly as they cross the viewport
+      demos.forEach(function (d) {
+        var r = d.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight) return;
+        var mid = (r.top + r.bottom) / 2 - window.innerHeight / 2;
+        var shift = Math.max(-8, Math.min(8, mid * 0.02));
+        d.style.transform = "translateY(" + shift.toFixed(2) + "px)";
+      });
+    });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
 })();
 
 /* ================= DEMO 3 · filmstrip scrubber ================= */
