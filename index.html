@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KaKE-567</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="Developer portfolio for KaKE-567 with live demos: a FrostTime dashboard simulation with a range switcher and tappable hour chart, a FrostBackup archive pipeline you can run with layers switched off, and a paper-trading risk gate you can try to trip. Dark instrument styling; all links point to GitHub.">
+<meta name="claude:search" content="Developer portfolio for KaKE-567 with live demos: a FrostTime dashboard simulation with a range switcher and tappable hour chart, and a FrostBackup archive pipeline you can run with layers switched off. Dark instrument styling; all links point to GitHub.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 
 <style>
 /* ---------------------------------------------------------------------------
    KaKE-567 · developer portfolio, v3 — "run the work"
-   Concept: three live demos, not screenshots. A dashboard you switch ranges
-   on, a risk gate you can trip. Chrome is the
+   Concept: two live demos, not screenshots. A dashboard you switch ranges
+   on, and a backup pipeline you run with layers switched off. Chrome is the
    console theme FrostTime ships: graphite, hairline rules, tabular figures.
    Ice blue = a person's action; mint = what the instrument measured.
    Background is a slow, pointer-lit field — quiet, never a toy.
@@ -171,7 +171,6 @@ section { position: relative; }
 /* rhythm: the sections don't all run the same width */
 #frosttime h2 { max-width: 12ch; }
 #frostbackup h2 { max-width: 13ch; }
-#desk h2 { max-width: 17ch; }
 
 /* counters tick up when they first enter */
 .num { font-variant-numeric: tabular-nums; }
@@ -325,54 +324,6 @@ section p strong { color: var(--ink); font-weight: 500; }
 #d-facts { margin-top: 4px; padding-bottom: 8px; }
 @media (max-width: 480px) { .facts > div { grid-template-columns: 1fr; } }
 
-/* ---- demo 2: risk gate ---- */
-.gate { display: grid; grid-template-columns: 1fr 1fr; }
-@media (max-width: 660px) { .gate { grid-template-columns: 1fr; } }
-.gate form {
-  padding: 14px 13px; display: grid; grid-template-columns: 1fr 1fr; gap: 11px;
-  border-right: 1px solid var(--rule);
-}
-@media (max-width: 660px) { .gate form { border-right: 0; border-bottom: 1px solid var(--rule); } }
-.gate label {
-  display: grid; gap: 4px; font-family: "Space Grotesk", sans-serif;
-  font-size: 10.5px; font-weight: 500; letter-spacing: 0.11em;
-  text-transform: uppercase; color: var(--muted);
-}
-.gate label.wide { grid-column: 1 / -1; }
-.gate input, .gate select {
-  appearance: none; background: var(--raised); border: 1px solid var(--rule-strong);
-  border-radius: 6px; color: var(--ink); font-family: "JetBrains Mono", monospace;
-  font-size: 13px; padding: 7px 9px; font-variant-numeric: tabular-nums; width: 100%;
-}
-.gate input:focus, .gate select:focus { outline: none; border-color: var(--ice); }
-.gate .side { display: flex; gap: 7px; }
-.gate .side button {
-  flex: 1; appearance: none; cursor: pointer; border-radius: 6px; padding: 7px 0;
-  border: 1px solid var(--rule-strong); background: transparent; color: var(--muted);
-  font-family: "Space Grotesk", sans-serif; font-weight: 600; font-size: 12.5px;
-  transition: background 130ms ease-out, color 130ms ease-out, border-color 130ms ease-out;
-}
-.gate .side button.on { background: var(--ice); color: var(--ice-ink); border-color: var(--ice); }
-.verdict { padding: 14px 13px; display: flex; flex-direction: column; gap: 8px; }
-.verdict .head {
-  font-family: "Space Grotesk", sans-serif; font-size: 14px; font-weight: 700;
-  letter-spacing: 0.06em; display: flex; align-items: center; gap: 10px;
-}
-.verdict .head .pill {
-  font-size: 11.5px; padding: 3px 11px; border-radius: 999px; letter-spacing: 0.1em;
-}
-.verdict.pass .pill { background: rgba(97, 203, 124, 0.16); color: var(--ok); }
-.verdict.block .pill { background: var(--bad-soft); color: var(--bad); }
-.verdict ul { margin: 0; padding: 0; list-style: none; font-size: 12px; line-height: 1.5; }
-.verdict li {
-  padding: 6px 0 6px 18px; border-top: 1px solid var(--rule); position: relative;
-  color: var(--ink-dim); font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums;
-}
-.verdict li::before { position: absolute; left: 0; }
-.verdict li.ok::before { content: "✓"; color: var(--ok); }
-.verdict li.no::before { content: "✕"; color: var(--bad); }
-.verdict .why { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0; max-width: none; }
-
 /* ---- pull quote ---- */
 blockquote {
   margin: 26px 0; padding: 2px 0 2px 18px; border-left: 2px solid var(--mint);
@@ -416,7 +367,7 @@ footer p { max-width: 58ch; margin: 0; }
     <p class="eyebrow"><b>KaKE-567</b> · Android · Systems</p>
     <p class="sub rv">
       A screen time monitor that idles at zero. A root backup app that restores
-      logins intact. A trading desk built to refuse bad orders. All three run below.
+      logins intact. Both run below.
     </p>
     <div class="cta-row rv" style="--d:120ms">
       <a class="btn" href="#frosttime">Run the demos</a>
@@ -428,7 +379,6 @@ footer p { max-width: 58ch; margin: 0; }
     <div class="snav-in">
       <a href="#frosttime">FrostTime</a>
       <a href="#frostbackup">FrostBackup</a>
-      <a href="#desk">Risk gate</a>
       <a href="#contact">Contact</a>
       <span class="progress" id="sprogress" aria-hidden="true"></span>
     </div>
@@ -595,85 +545,17 @@ footer p { max-width: 58ch; margin: 0; }
     </div>
   </section>
 
-  <section id="desk">
-    <p class="tick"><b>03</b> Systems · Workflow engineering</p>
-    <h2 class="rv">A trading desk that can refuse you</h2>
-    <p class="lede rv" style="--d:80ms">
-      Fifteen linked assistant skills running a full trading workflow on free data, in
-      <b>paper mode</b>. The heart is a risk manager that blocks planless, oversized or
-      revenge orders and records every verdict. <strong>Try to trip it:</strong>
-    </p>
-
-    <div class="demo rv" style="--d:140ms">
-      <div class="demo-bar">
-        <span class="tag">Risk gate · live</span>
-        <span class="spacer"></span>
-        <span class="clock" style="border:0;padding:0;color:var(--muted)">$40 max loss · R ≥ 1.0 · 09:45–15:30</span>
-      </div>
-      <div class="gate">
-        <form id="gate-form" autocomplete="off" novalidate>
-          <label>Side
-            <span class="side">
-              <button type="button" id="side-buy" class="on">Buy</button>
-              <button type="button" id="side-sell">Sell</button>
-            </span>
-          </label>
-          <label>Entry window
-            <select id="g-window">
-              <option value="ok">10:14 · inside</option>
-              <option value="early">09:31 · too early</option>
-              <option value="late">15:44 · too late</option>
-            </select>
-          </label>
-          <label>Entry $<input id="g-entry" type="number" step="0.01" value="18.70" inputmode="decimal"></label>
-          <label>Stop $<input id="g-stop" type="number" step="0.01" value="18.10" inputmode="decimal"></label>
-          <label>Target $<input id="g-target" type="number" step="0.01" value="19.90" inputmode="decimal"></label>
-          <label>Max loss $<input id="g-maxloss" type="number" step="1" value="40" inputmode="numeric"></label>
-          <label>Shares<input id="g-qty" type="number" step="1" value="50" inputmode="numeric"></label>
-          <label class="wide" style="letter-spacing:0.02em;text-transform:none">
-            <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)">
-              fresh price $<span id="g-fresh">18.74</span> · risk measured from the worse of entry and fresh
-            </span>
-          </label>
-        </form>
-        <div class="verdict" id="verdict" aria-live="polite">
-          <div class="head"><span class="pill" id="v-pill">—</span></div>
-          <ul id="v-list"></ul>
-          <p class="why" id="v-why"></p>
-        </div>
-      </div>
-      <p class="demo-note">
-        This mirrors the real gate's rules against a fixed fresh price. The shipped
-        version reads live quotes and a daily ledger; the asymmetry is identical — an
-        exit is never blocked.
-      </p>
-    </div>
-
-    <blockquote class="rv">
-      Getting out is never blocked by a day limit.
-      <small>— the risk manager's one asymmetry: exits always pass, entries earn their way in.</small>
-    </blockquote>
-
-    <p class="rv">
-      The pieces are deliberately separate: scanner → news → entry timer → exit planner
-      → a Monte Carlo time machine that replays each trade <span class="num" data-count="10000">0</span> times before anything
-      is risked → sizer → risk gate → broker. Every order is shown as a ticket, and
-      approval is asked twice and recorded word for word. Discipline is encoded once, in
-      code, so it holds on the days the human does not feel like it.
-    </p>
-  </section>
-
-
-
   <section id="contact">
     <p class="tick">Contact</p>
     <h2 class="rv">The code is the record</h2>
     <p class="rv">
       Everything above lives on GitHub — sources, releases, CI logs and unit tests
-      included. Look around; the history is part of the work.
+      included. Look around; the history is part of the work. Telegram is the fastest
+      way to reach me.
     </p>
     <div class="cta-row" style="margin-top:18px">
       <a class="btn" href="https://github.com/KaKE-567" target="_blank" rel="noopener">github.com/KaKE-567 ↗</a>
+      <a class="btn ghost" href="https://t.me/Xx_KaKe_xX" target="_blank" rel="noopener">Telegram · @Xx_KaKe_xX ↗</a>
     </div>
   </section>
 
@@ -1072,87 +954,6 @@ var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   reset();
 })();
 
-/* ================= DEMO 3 · risk gate ================= */
-(function riskGate() {
-  var el = function (id) { return document.getElementById(id); };
-  var side = "buy";
-
-  el("side-buy").addEventListener("click", function () {
-    side = "buy"; this.classList.add("on"); el("side-sell").classList.remove("on"); run();
-  });
-  el("side-sell").addEventListener("click", function () {
-    side = "sell"; this.classList.add("on"); el("side-buy").classList.remove("on"); run();
-  });
-  ["g-entry", "g-stop", "g-target", "g-maxloss", "g-qty", "g-window"].forEach(function (id) {
-    el(id).addEventListener("input", run);
-    el(id).addEventListener("change", run);
-  });
-
-  function val(id) { return parseFloat(el(id).value); }
-  function money(v) { return "$" + (Math.abs(v) < 0.005 ? "0" : v.toFixed(2)); }
-
-  function paint(pass, checks, why) {
-    el("verdict").className = "verdict " + (pass ? "pass" : "block");
-    el("v-pill").textContent = pass ? "PASS" : "BLOCK";
-    el("v-list").innerHTML = checks.map(function (c) {
-      return '<li class="' + c[0] + '">' + c[1] + "</li>";
-    }).join("");
-    el("v-why").textContent = why;
-  }
-
-  function run() {
-    if (side === "sell") {
-      paint(true,
-        [["ok", "Side is SELL — an exit is never blocked."],
-         ["ok", "No day limit, window or losing streak can hold it."]],
-        "The broker still asks for a ticket and a yes; the gate itself steps aside.");
-      return;
-    }
-
-    var entry = val("g-entry"), stop = val("g-stop"), target = val("g-target");
-    var maxLoss = val("g-maxloss"), qty = val("g-qty");
-    var fresh = parseFloat(el("g-fresh").textContent);
-    var win = el("g-window").value;
-    var checks = [], pass = true;
-
-    function chk(ok, text) {
-      checks.push([ok ? "ok" : "no", text]);
-      if (!ok) pass = false;
-    }
-
-    var bad = [entry, stop, target, maxLoss, qty].some(function (n) {
-      return !isFinite(n) || n <= 0;
-    });
-    if (bad) {
-      paint(false, [["no", "A field is empty or not a positive number."]],
-        "The gate refuses malformed orders before it looks at risk at all.");
-      return;
-    }
-
-    var ref = Math.max(entry, fresh);
-    var riskPer = ref - stop;
-    var loss = riskPer > 0 ? riskPer * qty : Infinity;
-    var reward = target - entry;
-    var rr = riskPer > 0 ? reward / riskPer : Infinity;
-
-    chk(stop < ref, "stop " + money(stop) + " is below the reference " + money(ref));
-    chk(riskPer > 0 && loss <= maxLoss + 1e-9,
-        "loss at stop " + (isFinite(loss) ? money(loss) : "∞") + " within max " + money(maxLoss) +
-        "  (" + qty + " × " + (riskPer > 0 ? money(riskPer) : "—") + ")");
-    chk(isFinite(rr) && rr >= 1,
-        "reward:risk " + (isFinite(rr) ? rr.toFixed(2) : "∞") + " meets 1.00");
-    chk(win === "ok",
-        "entry time " + (win === "early" ? "09:31 is before the 09:45 window"
-                                         : win === "late" ? "15:44 is after the 15:30 window"
-                                         : "10:14 is inside the window"));
-
-    paint(pass, checks, pass
-      ? "Cleared for a ticket. Sizing and the daily ledger still apply downstream."
-      : "No order is shown. Fix the failed checks — the verdict is recorded either way.");
-  }
-
-  run();
-})();
 
 /* ---- scroll choreography ----
    Reveals start from a visible state in the CSS sense: without JS, or with
