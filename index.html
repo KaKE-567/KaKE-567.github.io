@@ -98,9 +98,13 @@ body::after {                       /* fine grain, keeps the dark from banding *
 }
 .eyebrow b { color: var(--mint); font-weight: 500; }
 .hero h1 {
-  font-size: clamp(34px, 7vw, 60px); font-weight: 700; letter-spacing: -0.028em;
-  line-height: 1.05; margin: 0 0 18px; max-width: 15ch;
+  font-size: clamp(38px, 8.4vw, 76px); font-weight: 700; letter-spacing: -0.035em;
+  line-height: 1.0; margin: 0 0 20px; max-width: 13ch;
 }
+.hero h1 em {
+  font-style: normal; color: var(--ice);
+}
+.hero h1 .dim { color: var(--muted); }
 .hero h1 .cursor {
   display: inline-block; width: 0.5ch; height: 0.9em; background: var(--ice);
   margin-left: 0.1em; vertical-align: -0.06em; animation: blink 1.15s steps(1) infinite;
@@ -108,6 +112,56 @@ body::after {                       /* fine grain, keeps the dark from banding *
 @keyframes blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .hero h1 .cursor { animation: none; } }
 .hero .sub { font-size: 17.5px; color: var(--ink-dim); margin: 0 0 26px; max-width: 54ch; }
+
+/* ---- signature: the boot block — the flagship, already running ---- */
+.boot {
+  margin-block: 34px 10px;
+  border-block: 1px solid var(--rule-strong);
+  padding-block: 22px;
+  position: relative;
+}
+.boot::before, .boot::after {       /* corner ticks, like a measurement frame */
+  content: ""; position: absolute; width: 14px; height: 14px;
+  border: 1px solid var(--mint); top: -1px;
+}
+.boot::before { left: 0; border-right: 0; border-bottom: 0; }
+.boot::after { right: 0; border-left: 0; border-bottom: 0; }
+.boot-frame { display: grid; gap: 8px; }
+.boot-row {
+  display: flex; justify-content: space-between; gap: 12px;
+  font-family: "JetBrains Mono", monospace; font-size: 11.5px;
+  letter-spacing: 0.1em; color: var(--muted);
+  opacity: 0; transform: translateY(4px);
+  animation: bootline 420ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+.boot-row:nth-child(2) { animation-delay: 260ms; }
+.boot-row:nth-child(3) { animation-delay: 520ms; }
+@keyframes bootline { to { opacity: 1; transform: none; } }
+.boot-v { color: var(--ink-dim); }
+.boot-v.boot-ok { color: var(--ok); }
+.boot-read {
+  margin-top: 14px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+}
+.boot-big {
+  font-family: "Outfit", sans-serif; font-weight: 300; letter-spacing: -0.035em;
+  font-size: clamp(52px, 13vw, 96px); line-height: 1;
+  font-variant-numeric: tabular-nums; color: var(--ink);
+}
+.boot-big .secs { font-size: 0.4em; color: var(--muted); letter-spacing: 0; }
+.boot-sub {
+  font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--mint);
+}
+.boot .live-dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--mint); margin-right: 7px; vertical-align: 1px;
+  animation: pulse 2.2s ease-in-out infinite;
+}
+@keyframes pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  .boot-row { opacity: 1; transform: none; animation: none; }
+  .boot .live-dot { animation: none; }
+}
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
 .btn {
   display: inline-block; background: var(--ice); color: var(--ice-ink);
@@ -170,6 +224,9 @@ body::before {                      /* paints the safe-area strip above the stic
 }
 
 section { position: relative; }
+/* rhythm: the sections don't all run the same width */
+#desk .gate, #reels .media-grid { max-width: 100%; }
+#desk h2, #reels h2 { max-width: 16ch; }
 
 /* counters tick up when they first enter */
 .num { font-variant-numeric: tabular-nums; }
@@ -327,12 +384,14 @@ section p strong { color: var(--ink); font-weight: 500; }
 
 /* ---- demo 3: filmstrip ---- */
 .film .stage {
-  background: #070B10; display: grid; place-items: center;
+  background: radial-gradient(120% 90% at 50% 40%, #0D131B 0%, #070B10 70%);
+  display: grid; place-items: center;
   height: min(58vw, 400px); padding: 10px 0;
 }
 .film .stage img {
   display: block; height: 100%; width: auto; max-width: 100%;
   border-radius: 4px; object-fit: contain;
+  box-shadow: 0 20px 50px -30px rgba(0, 0, 0, 1);
 }
 .film .bar {
   display: flex; align-items: center; gap: 12px; padding: 0 13px; height: 46px;
@@ -379,6 +438,16 @@ section p strong { color: var(--ink); font-weight: 500; }
 }
 .media-grid figcaption { margin-top: 8px; font-size: 12.5px; color: var(--muted); max-width: 300px; }
 
+/* ---- rhythm: not every section is the same width or frame ---- */
+#desk { padding-block: 56px 64px; }
+#reels .demo.film {
+  border-radius: 2px;                 /* the film reads as a screen, not a card */
+  border-color: #24313D;
+  background: #06090D;
+}
+#reels h2 { max-width: 14ch; }
+#desk h2 { max-width: 17ch; }
+
 /* ---- pull quote ---- */
 blockquote {
   margin: 26px 0; padding: 2px 0 2px 18px; border-left: 2px solid var(--mint);
@@ -420,7 +489,7 @@ footer p { max-width: 58ch; margin: 0; }
 
   <header class="hero" id="top">
     <p class="eyebrow"><b>KaKE-567</b> · Android · Creative code · Systems</p>
-    <h1 class="rv">Small tools that measure things.<span class="cursor" aria-hidden="true"></span></h1>
+    <h1 class="rv">Small tools<br>that <em>measure</em><br><span class="dim">things.</span><span class="cursor" aria-hidden="true"></span></h1>
     <p class="sub rv" style="--d:90ms">
       A screen time monitor that idles at zero. Videos rendered frame by frame from
       Python. A trading desk built to refuse bad orders. The three demos below are the
@@ -431,6 +500,19 @@ footer p { max-width: 58ch; margin: 0; }
       <a class="btn ghost" href="https://github.com/KaKE-567" target="_blank" rel="noopener">github.com/KaKE-567 ↗</a>
     </div>
   </header>
+
+  <!-- the signature moment: the flagship's own reading, booting live at load -->
+  <div class="boot rv" id="boot" aria-label="FrostTime booting up">
+    <div class="boot-frame">
+      <div class="boot-row"><span class="boot-k">FROSTTIME</span><span class="boot-v" id="boot-ver">v1.2.0</span></div>
+      <div class="boot-row"><span class="boot-k">ENGINE</span><span class="boot-v boot-ok" id="boot-engine">SessionAccumulator · idle</span></div>
+      <div class="boot-row"><span class="boot-k">BATTERY COST WHILE CLOSED</span><span class="boot-v boot-ok" id="boot-batt">0.0%</span></div>
+      <div class="boot-read" id="boot-read">
+        <span class="boot-big" id="boot-big">0m</span>
+        <span class="boot-sub"><span class="live-dot" aria-hidden="true"></span>measuring this visit · live</span>
+      </div>
+    </div>
+  </div>
 
   <nav class="snav" aria-label="Sections">
     <div class="snav-in">
@@ -785,6 +867,22 @@ var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   onScroll();
 })();
 
+/* ---- the boot block: FrostTime already running, measuring your visit ---- */
+(function boot() {
+  var big = document.getElementById("boot-big");
+  if (!big) return;
+  var t0 = Date.now();
+  function render() {
+    var s = Math.floor((Date.now() - t0) / 1000);
+    var m = Math.floor(s / 60);
+    var rest = s % 60;
+    var txt = m > 0 ? m + "m " : "";
+    big.innerHTML = txt + '<span class="secs">' + (rest < 10 ? "0" + rest : rest) + "s</span>";
+  }
+  render();
+  if (!reduced) setInterval(render, 1000);
+  else big.textContent = "measuring";
+})();
 /* ================= DEMO 1 · FrostTime dashboard ================= */
 (function dashboard() {
   // 219 minutes over 18 used hours, peak at 20:00 — matches the 3h 39m headline.
