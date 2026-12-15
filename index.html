@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KaKE-567</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="claude:search" content="Developer portfolio for KaKE-567: FrostTime, a zero-drain Android screen time monitor written in Kotlin and Jetpack Compose; Python-generated vertical videos with a rigged 2D character and fully synthesized sound; and a paper-trading desk of assistant skills with a hard risk gate. One dark, instrument-style page; every link points to GitHub.">
@@ -50,6 +55,20 @@ h1, h2, h3 { font-family: "Space Grotesk", "Outfit", sans-serif; }
 p { max-width: 65ch; }
 
 a { color: var(--ice); }
+
+/* ---- live frost field (canvas, behind everything) ---- */
+#frost {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  #frost { display: none; }
+  body { background: linear-gradient(180deg, #0D1219 0%, #131C26 55%, #0F151D 100%); }
+}
 
 /* ---- top bar ---- */
 .topbar {
@@ -123,6 +142,7 @@ a { color: var(--ice); }
   gap: 2px;
   height: 96px;
   border-bottom: 1px solid var(--rule-strong);
+  touch-action: manipulation;
 }
 .band span {
   flex: 1 1 0;
@@ -133,7 +153,11 @@ a { color: var(--ice); }
   transform-origin: bottom;
   animation: grow 620ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
   animation-delay: calc(var(--i) * 22ms);
+  transition: background 160ms ease-out, height 200ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  cursor: pointer;
 }
+.band span:active { background: var(--ice); }
+.band span.sel { background: var(--ice) !important; }
 .band span.peak { background: var(--mint); }
 @keyframes grow { from { transform: scaleY(0); } }
 .band-caption {
@@ -148,6 +172,8 @@ a { color: var(--ice); }
   color: var(--muted);
 }
 .band-caption b { color: var(--mint); font-weight: 500; }
+.band-caption .reading { min-height: 1.2em; }
+.band-caption .reading b { color: var(--ice); }
 
 /* ---- sections ---- */
 section {
@@ -296,6 +322,19 @@ footer {
 
 :focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
 
+/* ---- clock chip in topbar ---- */
+.clock {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  padding: 3px 10px;
+}
+.clock b { color: var(--mint); font-weight: 500; }
+.clock .sep { color: var(--rule-strong); }
+
 @media (prefers-reduced-motion: reduce) {
   .band span { animation: none; }
 }
@@ -309,8 +348,11 @@ footer {
 
 <div class="wrap">
 
+  <canvas id="frost" aria-hidden="true"></canvas>
+
   <nav class="topbar">
     <a class="id" href="#top">KaKE-567</a>
+    <span class="clock" id="clock" title="Local time — the instrument is running">UTC<b id="clk-t">--:--:--</b><span class="sep">·</span><b id="clk-d">--</b></span>
     <a href="https://github.com/KaKE-567" target="_blank" rel="noopener">GitHub ↗</a>
   </nav>
 
@@ -337,9 +379,10 @@ footer {
         <span class="peak" style="--h:100%; --i:20"></span><span style="--h:84%; --i:21"></span><span style="--h:45%; --i:22"></span><span style="--h:19%; --i:23"></span>
       </div>
       <p class="band-caption">
-        <span>Measured <b>3h 39m</b></span>
-        <span>Peak hour <b>20:00</b></span>
-        <span>Hours in use <b>18 / 24</b></span>
+        <span>Measured <b id="band-total">3h 39m</b></span>
+        <span>Peak hour <b id="band-peak">20:00</b></span>
+        <span>Hours in use <b id="band-used">18 / 24</b></span>
+        <span class="reading" id="band-reading" hidden></span>
       </p>
     </div>
   </header>
@@ -513,8 +556,213 @@ footer {
     </div>
     <p style="max-width: 60ch;">
       The same rule FrostTime's theme enforces, applied to this page. Single HTML file,
-      no framework.
+      no framework. The frost field behind you is the app's namesake: it drifts, and it
+      clears where you touch.
     </p>
   </footer>
 
 </div>
+
+<script>
+"use strict";
+/* ---------------------------------------------------------------------------
+   Three live parts, all in FrostTime's idiom:
+   1. Frost field — drifting frost particles on canvas; touch/mouse melts a
+      clear lens into the field, which refreezes over a few seconds.
+   2. HourBand — the hero chart is the app's real interaction: tap an hour,
+      the caption reads that hour back to you in ice blue.
+   3. Instrument clock — a tabular UTC reading, the page's own heartbeat.
+   All three respect prefers-reduced-motion (field and clock freeze solid).
+--------------------------------------------------------------------------- */
+var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---- 1. frost field ---- */
+(function frostField() {
+  if (reduced) return;
+  var cv = document.getElementById("frost");
+  var ctx = cv.getContext("2d");
+  var W = 0, H = 0, DPR = Math.min(devicePixelRatio || 1, 2);
+  var M = [];            // particles: x, y, r, vx, drift phase
+  var COUNT = 0;
+  var melts = [];        // active melt lenses {x, y, r, born}
+  var pointer = { x: -1e4, y: -1e4, down: false };
+
+  function size() {
+    W = innerWidth; H = innerHeight;
+    cv.width = W * DPR; cv.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    COUNT = Math.round(W * H / 14000);          // density scales with screen
+    M = [];
+    for (var i = 0; i < COUNT; i++) M.push(spawn(true));
+  }
+  function spawn(anywhere) {
+    var r = 0.6 + Math.random() * 1.9;
+    return {
+      x: Math.random() * W,
+      y: anywhere ? Math.random() * H : -6 - Math.random() * 40,
+      r: r,
+      vx: (Math.random() - 0.5) * 7,            // gentle lateral wander px/s
+      vy: 4 + Math.random() * 10,               // slow fall px/s
+      ph: Math.random() * Math.PI * 2,
+      a: 0.05 + Math.random() * 0.16            // base opacity
+    };
+  }
+  function melt(x, y, big) {
+    melts.push({ x: x, y: y, r: 0, R: big ? 110 : 60, born: performance.now() });
+    if (melts.length > 24) melts.shift();
+  }
+
+  var t0 = performance.now();
+  function frame(now) {
+    var t = (now - t0) / 1000;
+    ctx.clearRect(0, 0, W, H);
+
+    // deep gradient wash, slightly breathing
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    var b = 0.5 + 0.5 * Math.sin(t * 0.12);
+    g.addColorStop(0, "rgb(" + (11 + b * 3 | 0) + "," + (15 + b * 4 | 0) + "," + (22 + b * 6 | 0) + ")");
+    g.addColorStop(0.55, "#131C26");
+    g.addColorStop(1, "#0E141C");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // melt lenses: dark clear circles that fade back in (refreeze)
+    for (var m = melts.length - 1; m >= 0; m--) {
+      var ml = melts[m], age = (now - ml.born) / 1000;
+      if (age > 3.2) { melts.splice(m, 1); continue; }
+      var grow = Math.min(1, age * 6);          // lens opens fast
+      var refreeze = Math.max(0, age - 1.4) / 1.8; // then frost creeps back
+      var rr = ml.R * grow * (0.55 + 0.45 * (1 - refreeze * refreeze));
+      var clear = Math.max(0, 1 - refreeze);
+      // the lens darkens the field locally
+      var lg = ctx.createRadialGradient(ml.x, ml.y, 0, ml.x, ml.y, rr);
+      lg.addColorStop(0, "rgba(9,13,19," + (0.5 * clear) + ")");
+      lg.addColorStop(0.8, "rgba(9,13,19," + (0.25 * clear) + ")");
+      lg.addColorStop(1, "rgba(9,13,19,0)");
+      ctx.fillStyle = lg;
+      ctx.beginPath(); ctx.arc(ml.x, ml.y, rr, 0, 7); ctx.fill();
+    }
+
+    // particles avoid melt lenses (melted frost is gone until refrozen)
+    for (var i = 0; i < M.length; i++) {
+      var p = M[i];
+      var px = p.x + Math.sin(t * 0.6 + p.ph) * 14;   // sway
+      var py = p.y;
+      var hidden = 0;
+      for (var k = 0; k < melts.length; k++) {
+        var ml2 = melts[k], age2 = (now - ml2.born) / 1000;
+        var rr2 = ml2.R * Math.min(1, age2 * 6) * (0.55 + 0.45 * Math.max(0, 1 - Math.max(0, age2 - 1.4) / 1.8));
+        var dx = px - ml2.x, dy = py - ml2.y;
+        var d2 = dx * dx + dy * dy;
+        if (d2 < rr2 * rr2) { hidden = Math.max(hidden, 1 - Math.sqrt(d2) / rr2); }
+      }
+      var alpha = p.a * (1 - hidden) + 0.015;
+      if (alpha > 0.02) {
+        ctx.beginPath();
+        ctx.arc(px, py, p.r, 0, 7);
+        ctx.fillStyle = "rgba(168,198,221," + alpha + ")"; // Glaze
+        ctx.fill();
+      }
+      if (!reduced) { p.x += p.vx * 0.016; p.y += p.vy * 0.016; }
+      if (p.y > H + 8) { M[i] = spawn(false); }
+      if (p.x < -12) p.x = W + 10; else if (p.x > W + 12) p.x = -10;
+    }
+
+    // faint frost rules: two hairlines that breathe (the console's grid, alive)
+    ctx.strokeStyle = "rgba(84,103,122," + (0.10 + 0.05 * Math.sin(t * 0.4)) + ")";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, H * 0.28 + Math.sin(t * 0.25) * 8);
+    ctx.lineTo(W, H * 0.28 + Math.sin(t * 0.25) * 8);
+    ctx.moveTo(0, H * 0.72 + Math.cos(t * 0.21) * 8);
+    ctx.lineTo(W, H * 0.72 + Math.cos(t * 0.21) * 8);
+    ctx.stroke();
+
+    requestAnimationFrame(frame);
+  }
+
+  // pointer: melt wherever touched — the one place the person marks the field
+  function onPointer(x, y, big) { melt(x, y, big); }
+  addEventListener("pointermove", function (e) {
+    if (e.pointerType === "touch") return;   // touch handled on tap/press below
+    pointer.x = e.clientX; pointer.y = e.clientY;
+    if (now_() - lastMelt > 90) { onPointer(pointer.x, pointer.y, false); lastMelt = now_(); }
+  }, { passive: true });
+  var lastMelt = 0;
+  function now_() { return performance.now(); }
+  addEventListener("pointerdown", function (e) {
+    onPointer(e.clientX, e.clientY, true);
+  }, { passive: true });
+
+  addEventListener("resize", size);
+  size();
+  requestAnimationFrame(frame);
+})();
+
+/* ---- 2. interactive hour band ---- */
+(function hourBand() {
+  var band = document.querySelector(".band");
+  if (!band) return;
+  var spans = [].slice.call(band.querySelectorAll("span"));
+  // deterministic per-hour minute data behind the demo heights (sum 219m = 3h39m)
+  var minutes = [0,0,0,0,0,0,0,6,27,11,8,17,42,23,14,9,15,21,29,35,66,51,27,11];
+  var peak = 20;
+  var reading = document.getElementById("band-reading");
+  var totalEl = document.getElementById("band-total");
+  var peakEl = document.getElementById("band-peak");
+  var usedEl = document.getElementById("band-used");
+  var selected = -1;
+
+  function fmt(mins) {
+    var h = Math.floor(mins / 60), m = mins % 60;
+    return h ? (h + "h " + m + "m") : (m + "m");
+  }
+  function hh(h) { return (h < 10 ? "0" : "") + h + ":00"; }
+
+  spans.forEach(function (s, h) {
+    s.addEventListener("click", function () {
+      if (selected === h) {                       // tap again to release
+        s.classList.remove("sel");
+        selected = -1;
+        reading.hidden = true;
+        totalEl.parentElement.hidden = false;
+        peakEl.parentElement.hidden = false;
+        return;
+      }
+      if (selected >= 0) spans[selected].classList.remove("sel");
+      selected = h;
+      s.classList.add("sel");
+      var m = minutes[h];
+      reading.hidden = false;
+      reading.innerHTML = m > 0
+        ? (hh(h) + " — <b>" + fmt(m) + "</b>" + (h === peak ? " · peak" : ""))
+        : (hh(h) + " — <b>the screen was off</b>");
+      totalEl.parentElement.hidden = true;
+      peakEl.parentElement.hidden = true;
+    });
+  });
+})();
+
+/* ---- 3. instrument clock ---- */
+(function clock() {
+  if (reduced) {
+    var t1 = document.getElementById("clk-t");
+    if (t1) t1.textContent = "frozen";
+    return;
+  }
+  var tEl = document.getElementById("clk-t");
+  var dEl = document.getElementById("clk-d");
+  var days = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+  function tick() {
+    var d = new Date();
+    tEl.textContent = ("0" + d.getUTCHours()).slice(-2) + ":" +
+                      ("0" + d.getUTCMinutes()).slice(-2) + ":" +
+                      ("0" + d.getUTCSeconds()).slice(-2);
+    dEl.textContent = days[d.getUTCDay()];
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
