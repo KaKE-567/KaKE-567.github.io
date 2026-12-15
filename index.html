@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KaKE-567</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="Developer portfolio for KaKE-567 with live demos: a FrostTime dashboard simulation with a range switcher and tappable hour chart, and a paper-trading risk gate you can try to trip. Dark instrument styling; all links point to GitHub.">
+<meta name="claude:search" content="Developer portfolio for KaKE-567 with live demos: a FrostTime dashboard simulation with a range switcher and tappable hour chart, a FrostBackup archive pipeline you can run with layers switched off, and a paper-trading risk gate you can try to trip. Dark instrument styling; all links point to GitHub.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 
 <style>
@@ -225,9 +225,58 @@ body::before {                      /* paints the safe-area strip above the stic
 
 section { position: relative; }
 /* rhythm: the sections don't all run the same width */
+#frosttime h2 { max-width: 12ch; }
+#frostbackup h2 { max-width: 13ch; }
+#desk h2 { max-width: 17ch; }
 
 /* counters tick up when they first enter */
 .num { font-variant-numeric: tabular-nums; }
+
+/* ---- demo: FrostBackup archive pipeline ---- */
+.pipe { padding: 14px; display: grid; gap: 12px; }
+.pipe-tiers { display: flex; flex-wrap: wrap; gap: 6px; }
+.tier {
+  appearance: none; cursor: pointer; border-radius: 6px; padding: 6px 11px;
+  border: 1px solid var(--rule-strong); background: transparent; color: var(--muted);
+  font-family: "JetBrains Mono", monospace; font-size: 11.5px; letter-spacing: 0.04em;
+  transition: all 130ms ease-out;
+}
+.tier.on { border-color: var(--mint); color: var(--mint); background: var(--mint-soft); }
+.tier:not(.on):hover { color: var(--ink); }
+.pipe-run {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.pipe-run button {
+  appearance: none; cursor: pointer; border-radius: 6px; padding: 8px 18px;
+  border: 1px solid var(--ice); background: var(--ice); color: var(--ice-ink);
+  font-family: "Space Grotesk", sans-serif; font-weight: 600; font-size: 13.5px;
+  transition: background 130ms ease-out;
+}
+.pipe-run button:hover { background: #BDE4FF; }
+.pipe-run .status {
+  font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: var(--muted);
+  letter-spacing: 0.06em;
+}
+.pipe-log {
+  border: 1px solid var(--rule); border-radius: 7px; background: var(--raised);
+  padding: 10px 12px; min-height: 148px; max-height: 210px; overflow-y: auto;
+  font-family: "JetBrains Mono", monospace; font-size: 11.5px; line-height: 1.75;
+  color: var(--ink-dim);
+}
+.pipe-log .ln { display: flex; gap: 9px; white-space: nowrap; }
+.pipe-log .ln .st { flex: 0 0 auto; width: 12px; }
+.pipe-log .ln.ok .st { color: var(--ok); }
+.pipe-log .ln.no .st { color: var(--bad); }
+.pipe-log .ln.dim { color: var(--muted); }
+.pipe-log .ln.big { color: var(--ink); font-weight: 500; }
+.pipe-out {
+  display: flex; gap: 14px 22px; flex-wrap: wrap; align-items: baseline;
+  font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.pipe-out b { color: var(--mint); font-weight: 500; font-variant-numeric: tabular-nums; }
+.pipe-out .bad { color: var(--bad); }
+@media (max-width: 480px) { .pipe-log { font-size: 11px; } }
 
 /* ---- sections ---- */
 section { padding-block: 48px 56px; border-bottom: 1px solid var(--rule); }
@@ -423,8 +472,8 @@ footer p { max-width: 58ch; margin: 0; }
     <p class="eyebrow"><b>KaKE-567</b> · Android · Systems</p>
     <h1 class="rv">Small tools<br>that <em>measure</em><br><span class="dim">things.</span><span class="cursor" aria-hidden="true"></span></h1>
     <p class="sub rv" style="--d:90ms">
-      A screen time monitor that idles at zero. A trading desk built to refuse bad
-      orders. Both are running below — switch a range, trip a gate.
+      A screen time monitor that idles at zero. A root backup app that restores
+      logins intact. A trading desk built to refuse bad orders. All three run below.
     </p>
     <div class="cta-row rv" style="--d:180ms">
       <a class="btn" href="#frosttime">Run the demos</a>
@@ -448,6 +497,7 @@ footer p { max-width: 58ch; margin: 0; }
   <nav class="snav" aria-label="Sections">
     <div class="snav-in">
       <a href="#frosttime">FrostTime</a>
+      <a href="#frostbackup">FrostBackup</a>
       <a href="#desk">Risk gate</a>
       <a href="#contact">Contact</a>
       <span class="progress" id="sprogress" aria-hidden="true"></span>
@@ -536,8 +586,87 @@ footer p { max-width: 58ch; margin: 0; }
     </div>
   </section>
 
+  <section id="frostbackup">
+    <p class="tick"><b>02</b> Root · Android · GPL-3.0</p>
+    <h2 class="rv">FrostBackup</h2>
+    <p class="lede rv" style="--d:80ms">
+      A root backup app for Android that restores apps <strong>still logged in</strong>.
+      Most backups copy app data and break everything: Discord logs you out, WhatsApp
+      asks for the SMS code again. FrostBackup moves the three things Android actually
+      checks. <strong>Run the pipeline:</strong>
+    </p>
+
+    <div class="demo rv" style="--d:140ms">
+      <div class="demo-bar">
+        <span class="tag">FrostBackup · archive pipeline</span>
+        <span class="spacer"></span>
+        <span class="clock" style="border:0;padding:0;color:var(--muted)">AES-256-GCM · PBKDF2 65,536</span>
+      </div>
+      <div class="pipe">
+        <div class="pipe-tiers" id="tiers" role="group" aria-label="What to include">
+          <button type="button" class="tier on" data-k="apk">APK + splits</button>
+          <button type="button" class="tier on" data-k="data">app data</button>
+          <button type="button" class="tier on" data-k="ssaid">SSAID</button>
+          <button type="button" class="tier on" data-k="keystore">Keystore</button>
+        </div>
+        <div class="pipe-run">
+          <button type="button" id="pipe-go">Back up &amp; restore Discord</button>
+          <span class="status" id="pipe-status">ready</span>
+        </div>
+        <div class="pipe-log" id="pipe-log" aria-live="polite">
+          <div class="ln dim"><span class="st">·</span><span>Select the layers, then run. Turning one off shows what breaks.</span></div>
+        </div>
+        <div class="pipe-out">
+          <span>app state <b id="pipe-state">—</b></span>
+          <span>re-login <b id="pipe-login">—</b></span>
+          <span>archive <b id="pipe-size">—</b></span>
+        </div>
+      </div>
+      <p class="demo-note">
+        A simulation of the real pipeline, not the app itself. The rules it demonstrates
+        are the shipped ones: SSAID re-injection before first launch, Keystore alias and
+        UID remapping, then recursive chown and restorecon so the database opens.
+      </p>
+    </div>
+
+    <dl class="facts rv">
+      <div><dt>Platform</dt><dd>Android 8.0 – 17+ · Kotlin · Jetpack Compose, Material 3</dd></div>
+      <div><dt>Root</dt><dd>Magisk · KernelSU · APatch, through async root pipes</dd></div>
+      <div><dt>Shipped</dt><dd>v1.0.4 · six releases · <span class="num" data-count="221">0</span> downloads · GPL-3.0</dd></div>
+      <div><dt>Archive</dt><dd>AES-256-GCM, PBKDF2 at 65,536 iterations, key never leaves the device</dd></div>
+    </dl>
+
+    <p class="rv">
+      The insight is that an Android login is not just rows in a database. Servers bind a
+      session to the <strong>SSAID</strong> (the device's per-app Android ID), and apps
+      encrypt with keys in the <strong>system Keystore</strong> — both of which change on
+      a wipe. FrostBackup captures them at backup time and re-injects them before the app
+      first launches, then patches the Keystore aliases to the new Linux UID the package
+      manager assigned and heals SELinux contexts so SQLite stops returning permission
+      denials.
+    </p>
+
+    <blockquote class="rv">
+      The server believes it is talking to the same physical hardware.
+      <small>— how SSAID re-injection works. It is also the honest description of what the app does.</small>
+    </blockquote>
+
+    <p class="rv">
+      Also in the box: a dual-mode calls and SMS engine (SQLite extraction with
+      ContentProvider fallback, deduplicated on restore), direct Google Drive sync into
+      the app's private folder with resumable uploads, and storage to SD card or USB OTG.
+      GPL-3.0, and the whole thing builds from source with two Gradle commands.
+    </p>
+
+    <div class="plinks rv">
+      <a href="https://github.com/KaKE-567/FrostBackup" target="_blank" rel="noopener">Repository →</a>
+      <a href="https://github.com/KaKE-567/FrostBackup/releases" target="_blank" rel="noopener">Latest APK →</a>
+      <a href="https://kake-567.github.io/FrostBackup/" target="_blank" rel="noopener">Project site →</a>
+    </div>
+  </section>
+
   <section id="desk">
-    <p class="tick"><b>02</b> Systems · Workflow engineering</p>
+    <p class="tick"><b>03</b> Systems · Workflow engineering</p>
     <h2 class="rv">A trading desk that can refuse you</h2>
     <p class="lede rv" style="--d:80ms">
       Fifteen linked assistant skills running a full trading workflow on free data, in
@@ -899,7 +1028,137 @@ var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   render(0);
 })();
 
-/* ================= DEMO 2 · risk gate ================= */
+
+/* ================= DEMO 2 · FrostBackup pipeline =================
+   The demo's job is to show WHY each layer exists. Turn one off and the
+   restore fails the way it really fails, in the order it really fails. */
+(function frostbackup() {
+  var tiers = document.getElementById("tiers");
+  var go = document.getElementById("pipe-go");
+  var logEl = document.getElementById("pipe-log");
+  var statusEl = document.getElementById("pipe-status");
+  var stateEl = document.getElementById("pipe-state");
+  var loginEl = document.getElementById("pipe-login");
+  var sizeEl = document.getElementById("pipe-size");
+  var on = { apk: true, data: true, ssaid: true, keystore: true };
+  var running = false;
+
+  tiers.addEventListener("click", function (e) {
+    var b = e.target.closest(".tier");
+    if (!b || running) return;
+    on[b.dataset.k] = !on[b.dataset.k];
+    b.classList.toggle("on", on[b.dataset.k]);
+    reset();
+  });
+
+  function clear() { logEl.innerHTML = ""; }
+  function line(kind, text) {
+    var d = document.createElement("div");
+    d.className = "ln " + kind;
+    d.innerHTML = '<span class="st">' + (kind === "ok" ? "✓" : kind === "no" ? "✕" : "·") + "</span><span>" + text + "</span>";
+    logEl.appendChild(d);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  function reset() {
+    clear();
+    line("dim", "ready — " + count() + " of 4 layers selected");
+    statusEl.textContent = "ready";
+    stateEl.textContent = "—";
+    loginEl.textContent = "—";
+    loginEl.className = "";
+    sizeEl.textContent = size();          // preview the archive as you toggle
+  }
+  function count() {
+    return ["apk", "data", "ssaid", "keystore"].filter(function (k) { return on[k]; }).length;
+  }
+
+  // the archive size grows with the layers; keystore and ssaid are small but critical
+  function size() {
+    var mb = (on.apk ? 92 : 0) + (on.data ? 418 : 0) + (on.ssaid ? 0.02 : 0) + (on.keystore ? 0.6 : 0);
+    return mb < 1 ? Math.round(mb * 1000) + " KB" : Math.round(mb) + " MB";
+  }
+
+  var steps = [
+    { t: 0,    f: function () { line("dim", "resolving target app · dumpsys package com.discord"); } },
+    { t: 420,  f: function () {
+        if (!on.apk) { line("no", "no APK in the archive — nothing to install"); return "fail"; }
+        line("ok", "APK + splits extracted · base + 3 config splits");
+      } },
+    { t: 840,  f: function () {
+        if (!on.data) { line("no", "/data/data missing — app installs at factory state"); return "fail"; }
+        line("ok", "app data restored · 418 MB, 1,204 files");
+      } },
+    { t: 1260, f: function () {
+        if (!on.ssaid) { line("no", "SSAID not restored — Android assigns a new ID; server rejects the session"); return "nologin"; }
+        line("ok", "SSAID re-injected from settings_ssaid.xml, before first launch");
+      } },
+    { t: 1680, f: function () {
+        if (!on.keystore) { line("no", "Keystore keys absent — auth tokens decrypt to nothing"); return "nologin"; }
+        line("ok", "Keystore aliases remapped to the new Linux UID");
+      } },
+    { t: 2100, f: function () {
+        if (on.keystore) line("ok", "chown -R + restorecon -R · no permission denials");
+        else line("dim", "contexts left as found");
+      } },
+    { t: 2520, f: function () {
+        line("dim", "writing encrypted archive · AES-256-GCM, PBKDF2 65,536");
+      } }
+  ];
+
+  function finish(outcome) {
+    running = false;
+    go.disabled = false;
+    sizeEl.textContent = size();
+    if (outcome === "ok") {
+      statusEl.textContent = "restored";
+      stateEl.textContent = "logged in";
+      loginEl.textContent = "not required";
+      loginEl.className = "";
+      line("big", "Discord launches already signed in.");
+    } else if (outcome === "nologin") {
+      statusEl.textContent = "restored · signed out";
+      stateEl.textContent = "installed";
+      loginEl.textContent = "required";
+      loginEl.className = "bad";
+      line("big", "Discord launches and asks for the login again.");
+    } else {
+      statusEl.textContent = "restore failed";
+      stateEl.textContent = "incomplete";
+      loginEl.textContent = "—";
+      loginEl.className = "bad";
+      line("big", "The app never reaches a usable state.");
+    }
+  }
+
+  go.addEventListener("click", function () {
+    if (running) return;
+    running = true;
+    go.disabled = true;
+    clear();
+    statusEl.textContent = "running";
+    stateEl.textContent = "—";
+    loginEl.textContent = "—";
+    loginEl.className = "";
+    sizeEl.textContent = "—";
+
+    var failEarly = null;
+    steps.forEach(function (s) {
+      setTimeout(function () {
+        if (failEarly) return;
+        var r = s.f();
+        if (r === "fail") failEarly = "fail";
+        if (r === "nologin") failEarly = "nologin";
+      }, reduced ? 0 : s.t);
+    });
+    setTimeout(function () {
+      finish(failEarly || "ok");
+    }, reduced ? 0 : 2900);
+  });
+
+  reset();
+})();
+
+/* ================= DEMO 3 · risk gate ================= */
 (function riskGate() {
   var el = function (id) { return document.getElementById(id); };
   var side = "buy";
