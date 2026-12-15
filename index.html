@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KaKE-567</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="Developer portfolio for KaKE-567 with live demos: a FrostTime dashboard simulation with a range switcher and tappable hour chart, a paper-trading risk gate you can try to trip, and a scrubbable filmstrip of a code-rendered bite animation. Dark instrument styling; all links point to GitHub.">
+<meta name="claude:search" content="Developer portfolio for KaKE-567 with live demos: a FrostTime dashboard simulation with a range switcher and tappable hour chart, and a paper-trading risk gate you can try to trip. Dark instrument styling; all links point to GitHub.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 
 <style>
 /* ---------------------------------------------------------------------------
    KaKE-567 · developer portfolio, v3 — "run the work"
    Concept: three live demos, not screenshots. A dashboard you switch ranges
-   on, a risk gate you can trip, a filmstrip you can scrub. Chrome is the
+   on, a risk gate you can trip. Chrome is the
    console theme FrostTime ships: graphite, hairline rules, tabular figures.
    Ice blue = a person's action; mint = what the instrument measured.
    Background is a slow, pointer-lit field — quiet, never a toy.
@@ -225,8 +225,6 @@ body::before {                      /* paints the safe-area strip above the stic
 
 section { position: relative; }
 /* rhythm: the sections don't all run the same width */
-#desk .gate, #reels .media-grid { max-width: 100%; }
-#desk h2, #reels h2 { max-width: 16ch; }
 
 /* counters tick up when they first enter */
 .num { font-variant-numeric: tabular-nums; }
@@ -382,72 +380,6 @@ section p strong { color: var(--ink); font-weight: 500; }
 .verdict li.no::before { content: "✕"; color: var(--bad); }
 .verdict .why { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0; max-width: none; }
 
-/* ---- demo 3: filmstrip ---- */
-.film .stage {
-  background: radial-gradient(120% 90% at 50% 40%, #0D131B 0%, #070B10 70%);
-  display: grid; place-items: center;
-  height: min(58vw, 400px); padding: 10px 0;
-}
-.film .stage img {
-  display: block; height: 100%; width: auto; max-width: 100%;
-  border-radius: 4px; object-fit: contain;
-  box-shadow: 0 20px 50px -30px rgba(0, 0, 0, 1);
-}
-.film .bar {
-  display: flex; align-items: center; gap: 12px; padding: 0 13px; height: 46px;
-  background: var(--raised); border-top: 1px solid var(--rule);
-  touch-action: none; user-select: none; -webkit-user-select: none;
-}
-.film .track {
-  position: relative; flex: 1; height: 22px; display: flex; align-items: center;
-  cursor: pointer;
-}
-.film .track::before {
-  content: ""; position: absolute; inset: 9px 0; background: var(--raised-2); border-radius: 2px;
-}
-.film .fill {
-  position: absolute; left: 0; top: 9px; bottom: 9px; width: 0%;
-  background: var(--mint); border-radius: 2px;
-}
-.film .knob {
-  position: absolute; top: 50%; left: 0%; width: 16px; height: 16px;
-  transform: translate(-50%, -50%); border-radius: 50%;
-  background: var(--mint); border: 2px solid var(--well); box-shadow: 0 0 0 1px var(--rule-strong);
-}
-.film .tc {
-  font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: var(--mint);
-  font-variant-numeric: tabular-nums; min-width: 42px; text-align: right;
-}
-.film .play {
-  appearance: none; border: 1px solid var(--rule-strong); background: transparent;
-  color: var(--ice); border-radius: 6px; width: 30px; height: 30px; cursor: pointer;
-  font-size: 11px; display: grid; place-items: center; flex: 0 0 auto; padding: 0;
-  transition: background 130ms ease-out;
-}
-.film .play:hover { background: var(--ice-soft); }
-.film .cap { padding: 11px 13px 13px; border-top: 1px solid var(--rule); min-height: 72px; }
-.film .cap h3 { margin: 0 0 3px; font-size: 14.5px; color: var(--ice); font-weight: 600; }
-.film .cap p { margin: 0; font-size: 13px; color: var(--muted); max-width: none; line-height: 1.55; }
-
-/* ---- videos ---- */
-.media-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-block: 22px; }
-.media-grid figure { margin: 0; min-width: 0; }
-.media-grid video {
-  width: 100%; max-width: 300px; aspect-ratio: 9 / 16; display: block;
-  border: 1px solid var(--rule); border-radius: 8px; background: var(--well);
-}
-.media-grid figcaption { margin-top: 8px; font-size: 12.5px; color: var(--muted); max-width: 300px; }
-
-/* ---- rhythm: not every section is the same width or frame ---- */
-#desk { padding-block: 56px 64px; }
-#reels .demo.film {
-  border-radius: 2px;                 /* the film reads as a screen, not a card */
-  border-color: #24313D;
-  background: #06090D;
-}
-#reels h2 { max-width: 14ch; }
-#desk h2 { max-width: 17ch; }
-
 /* ---- pull quote ---- */
 blockquote {
   margin: 26px 0; padding: 2px 0 2px 18px; border-left: 2px solid var(--mint);
@@ -488,12 +420,11 @@ footer p { max-width: 58ch; margin: 0; }
   </nav>
 
   <header class="hero" id="top">
-    <p class="eyebrow"><b>KaKE-567</b> · Android · Creative code · Systems</p>
+    <p class="eyebrow"><b>KaKE-567</b> · Android · Systems</p>
     <h1 class="rv">Small tools<br>that <em>measure</em><br><span class="dim">things.</span><span class="cursor" aria-hidden="true"></span></h1>
     <p class="sub rv" style="--d:90ms">
-      A screen time monitor that idles at zero. Videos rendered frame by frame from
-      Python. A trading desk built to refuse bad orders. The three demos below are the
-      real work, running — switch a range, trip a gate, scrub a frame.
+      A screen time monitor that idles at zero. A trading desk built to refuse bad
+      orders. Both are running below — switch a range, trip a gate.
     </p>
     <div class="cta-row rv" style="--d:180ms">
       <a class="btn" href="#frosttime">Run the demos</a>
@@ -518,8 +449,6 @@ footer p { max-width: 58ch; margin: 0; }
     <div class="snav-in">
       <a href="#frosttime">FrostTime</a>
       <a href="#desk">Risk gate</a>
-      <a href="#reels">Reels</a>
-      <a href="#about">About</a>
       <a href="#contact">Contact</a>
       <span class="progress" id="sprogress" aria-hidden="true"></span>
     </div>
@@ -675,67 +604,7 @@ footer p { max-width: 58ch; margin: 0; }
     </p>
   </section>
 
-  <section id="reels">
-    <p class="tick"><b>03</b> Creative code · Python</p>
-    <h2 class="rv">Reels from code</h2>
-    <p class="lede rv" style="--d:80ms">
-      Vertical video rendered frame by frame in Python — no stock footage, no editor, no
-      sample packs. About <b>1,300</b> lines across four scripts. <strong>Scrub the
-      episode:</strong>
-    </p>
 
-    <div class="demo film" id="film">
-      <div class="stage"><img id="film-img" src="media/frames/f00.jpg" alt="A frame of the bite animation"></div>
-      <div class="bar">
-        <button type="button" class="play" id="film-play" aria-label="Play">▶</button>
-        <div class="track" id="film-track" role="slider" aria-label="Episode position" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0" tabindex="0">
-          <div class="fill" id="film-fill"></div>
-          <div class="knob" id="film-knob"></div>
-        </div>
-        <span class="tc" id="film-tc">0.0s</span>
-      </div>
-      <div class="cap">
-        <h3 id="film-title">Raise</h3>
-        <p id="film-text">The head lifts at rest. One point — the mouth corner — is both hinge and outline at once, so the mouth is sealed by construction.</p>
-      </div>
-    </div>
-
-    <p class="rv">
-      <strong>Every sound is built, not sampled.</strong> Whooshes are filtered noise
-      sweeps, the crack is a sub-bass drop with a transient, the end card is an FM bell;
-      all numpy, written straight to WAV, so the cut lands exactly on the sound. The
-      character is hand-rigged: the head is built from arcs, and the bite is done by
-      draw order — the coconut tucks under the upper lip, the teeth paint last so they
-      pierce it. Drag the strip above, or press play.
-    </p>
-
-    <div class="media-grid">
-      <figure class="rv">
-        <video src="media/lab_episode.mp4" muted loop autoplay playsinline controls></video>
-        <figcaption>The full episode: 7 seconds at 1440×2560, sound included. Tap for audio.</figcaption>
-      </figure>
-      <figure class="rv">
-        <video src="media/demo_reel.mp4" muted loop autoplay playsinline controls></video>
-        <figcaption>A text-and-motion reel: eased type, Ken Burns drift, cuts on the beat.</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section id="about">
-    <p class="tick">About</p>
-    <h2 class="rv">How the work gets built</h2>
-    <p class="rv">
-      I like tools that measure things: what a phone actually did, what a video is made
-      of, what a trade is allowed to risk. The through-line is writing the boring parts
-      on purpose — aggregation code you can unit-test on the JVM, release pipelines that
-      refuse to ship a debug-signed APK, risk gates that log their verdicts.
-    </p>
-    <p class="rv">
-      Kotlin and Jetpack Compose for apps; Python for everything I render; Gradle and
-      GitHub Actions for the plumbing. Motion is quiet by design: short ease-out fades,
-      bars that grow once, nothing that loops or bounces.
-    </p>
-  </section>
 
   <section id="contact">
     <p class="tick">Contact</p>
@@ -1206,100 +1075,6 @@ var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   onScroll();
 })();
 
-/* ================= DEMO 3 · filmstrip scrubber ================= */
-(function filmstrip() {
-  var img = document.getElementById("film-img");
-  var fill = document.getElementById("film-fill");
-  var knob = document.getElementById("film-knob");
-  var track = document.getElementById("film-track");
-  var tc = document.getElementById("film-tc");
-  var playBtn = document.getElementById("film-play");
-  var title = document.getElementById("film-title");
-  var text = document.getElementById("film-text");
-
-  var N = 14, DUR = 7.0;
-  var CHAPTERS = [
-    { at: 0.0, t: "Raise", p: "The head lifts at rest. One point — the mouth corner — is both hinge and outline at once, so the mouth is sealed by construction." },
-    { at: 1.8, t: "Open", p: "The jaw opens above the object. The coconut never moves; the head travels down to it." },
-    { at: 3.0, t: "Sink in", p: "Teeth enter from both jaws. The bite is done by draw order: the object tucks under the upper lip, and the teeth paint last so they pierce it." },
-    { at: 4.1, t: "Crack", p: "Impact. Camera shake, the shell gives. The sound here is a sub-bass drop with a transient crack, synthesized in numpy." },
-    { at: 5.5, t: "Crush", p: "Shards settle and the reading lands: 335+ kg. Seven seconds, rendered frame by frame in Python." }
-  ];
-
-  var pos = 0, playing = false, raf = 0, last = 0;
-
-  function frameSrc(t) {
-    var i = Math.max(0, Math.min(N - 1, Math.round(t / DUR * (N - 1))));
-    return "media/frames/f" + (i < 10 ? "0" + i : i) + ".jpg";
-  }
-  function chapterAt(t) {
-    var c = CHAPTERS[0];
-    CHAPTERS.forEach(function (ch) { if (t >= ch.at) c = ch; });
-    return c;
-  }
-  function draw() {
-    var pct = pos / DUR * 100;
-    fill.style.width = pct + "%";
-    knob.style.left = pct + "%";
-    tc.textContent = pos.toFixed(1) + "s";
-    track.setAttribute("aria-valuenow", pos.toFixed(1));
-    var src = frameSrc(pos);
-    if (img.getAttribute("src") !== src) img.src = src;
-    var c = chapterAt(pos);
-    if (title.textContent !== c.t) title.textContent = c.t;
-    if (text.textContent !== c.p) text.textContent = c.p;
-  }
-  function setPos(t) { pos = Math.max(0, Math.min(DUR, t)); draw(); }
-
-  function tick(now) {
-    if (!playing) return;
-    if (last) setPos(pos + (now - last) / 1000);
-    last = now;
-    if (pos >= DUR) { playing = false; playBtn.textContent = "▶"; return; }
-    raf = requestAnimationFrame(tick);
-  }
-  function toggle() {
-    playing = !playing;
-    playBtn.textContent = playing ? "❚❚" : "▶";
-    if (playing) {
-      if (pos >= DUR) setPos(0);
-      last = 0;
-      raf = requestAnimationFrame(tick);
-    } else {
-      cancelAnimationFrame(raf);
-    }
-  }
-  playBtn.addEventListener("click", toggle);
-
-  function posFromX(clientX) {
-    var r = track.getBoundingClientRect();
-    return Math.max(0, Math.min(1, (clientX - r.left) / r.width)) * DUR;
-  }
-  var dragging = false;
-  track.addEventListener("pointerdown", function (e) {
-    dragging = true;
-    if (playing) { playing = false; playBtn.textContent = "▶"; cancelAnimationFrame(raf); }
-    track.setPointerCapture(e.pointerId);
-    setPos(posFromX(e.clientX));
-  });
-  track.addEventListener("pointermove", function (e) {
-    if (dragging) setPos(posFromX(e.clientX));
-  });
-  function endDrag(e) {
-    if (!dragging) return;
-    dragging = false;
-    setPos(posFromX(e.clientX));
-  }
-  track.addEventListener("pointerup", endDrag);
-  track.addEventListener("pointercancel", endDrag);
-  track.addEventListener("keydown", function (e) {
-    if (e.key === "ArrowRight") { e.preventDefault(); setPos(pos + 0.35); }
-    if (e.key === "ArrowLeft") { e.preventDefault(); setPos(pos - 0.35); }
-    if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggle(); }
-  });
-
-  draw();
-})();
 </script>
 </body>
 </html>
