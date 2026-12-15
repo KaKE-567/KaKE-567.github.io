@@ -6,7 +6,7 @@
 <title>KaKE-567</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="claude:search" content="Developer portfolio for KaKE-567 with live demos: a FrostTime dashboard simulation with a range switcher and tappable hour chart, and a FrostBackup archive pipeline you can run with layers switched off. Dark instrument styling; all links point to GitHub.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 
 <style>
 /* ---------------------------------------------------------------------------
@@ -43,7 +43,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: "Outfit", "Segoe UI", system-ui, sans-serif;
+  font-family: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
   font-size: 16.5px;
   line-height: 1.62;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
@@ -51,7 +51,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 .wrap { max-width: 860px; margin: 0 auto; }
-h1, h2, h3 { font-family: "Space Grotesk", "Outfit", sans-serif; text-wrap: balance; }
+h1, h2, h3 {
+  font-family: "Newsreader", "Iowan Old Style", Georgia, serif;
+  font-weight: 400; letter-spacing: -0.015em; text-wrap: balance;
+}
 p { max-width: 65ch; }
 a { color: var(--ice); }
 code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.86em; color: var(--ink); }
@@ -76,7 +79,7 @@ body::after {                       /* fine grain, keeps the dark from banding *
   gap: 12px; padding-block: 18px 0;
 }
 .topbar .id {
-  font-family: "Space Grotesk", sans-serif; font-weight: 600;
+  font-family: "Instrument Sans", sans-serif; font-weight: 600;
   color: var(--ink); text-decoration: none; letter-spacing: 0.01em;
 }
 .topbar > a:last-child { font-size: 14.5px; text-decoration: none; }
@@ -93,23 +96,23 @@ body::after {                       /* fine grain, keeps the dark from banding *
 /* ---- hero ---- */
 .hero { padding-block: clamp(40px, 8vw, 76px) 48px; }
 .eyebrow {
-  font-family: "Space Grotesk", sans-serif; font-size: 11.5px; font-weight: 500;
+  font-family: "Instrument Sans", sans-serif; font-size: 11.5px; font-weight: 500;
   letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin: 0 0 16px;
 }
 .eyebrow b { color: var(--mint); font-weight: 500; }
 /* no display headline: the page opens on the one-line description, set larger
    than body copy so it still carries the first screen. */
 .hero .sub {
-  font-family: "Space Grotesk", sans-serif;
-  font-size: clamp(22px, 4.4vw, 32px); font-weight: 500; letter-spacing: -0.02em;
-  line-height: 1.3; color: var(--ink); margin: 0 0 28px; max-width: 30ch;
+  font-family: "Newsreader", Georgia, serif;
+  font-size: clamp(24px, 4.8vw, 36px); font-weight: 400; letter-spacing: -0.012em;
+  line-height: 1.26; color: var(--ink); margin: 0 0 30px; max-width: 26ch;
   text-wrap: balance;
 }
 
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
 .btn {
   display: inline-block; background: var(--ice); color: var(--ice-ink);
-  font-family: "Space Grotesk", sans-serif; font-weight: 600; font-size: 14.5px;
+  font-family: "Instrument Sans", sans-serif; font-weight: 600; font-size: 14.5px;
   text-decoration: none; padding: 10px 20px; border-radius: 6px; border: 1px solid var(--ice);
   transition: background 140ms ease-out, transform 120ms ease-out;
 }
@@ -139,7 +142,7 @@ body::before {                      /* paints the safe-area strip above the stic
 .snav a {
   flex: 0 0 auto; padding: 10px 12px; font-size: 13px; font-weight: 500;
   color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent;
-  font-family: "Space Grotesk", sans-serif; letter-spacing: 0.02em;
+  font-family: "Instrument Sans", sans-serif; letter-spacing: 0.02em;
   transition: color 130ms ease-out;
 }
 .snav a.on { color: var(--ink); border-bottom-color: var(--mint); }
@@ -192,7 +195,7 @@ section { position: relative; }
 .pipe-run button {
   appearance: none; cursor: pointer; border-radius: 6px; padding: 8px 18px;
   border: 1px solid var(--ice); background: var(--ice); color: var(--ice-ink);
-  font-family: "Space Grotesk", sans-serif; font-weight: 600; font-size: 13.5px;
+  font-family: "Instrument Sans", sans-serif; font-weight: 600; font-size: 13.5px;
   transition: background 130ms ease-out;
 }
 .pipe-run button:hover { background: #BDE4FF; }
@@ -225,13 +228,13 @@ section { position: relative; }
 section { padding-block: 48px 56px; border-bottom: 1px solid var(--rule); }
 section:last-of-type { border-bottom: 0; }
 .tick {
-  font-family: "Space Grotesk", sans-serif; font-size: 11px; font-weight: 500;
+  font-family: "Instrument Sans", sans-serif; font-size: 11px; font-weight: 500;
   letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px;
 }
 .tick b { color: var(--mint); font-weight: 600; margin-right: 9px; }
 section h2 {
-  font-size: clamp(25px, 4.6vw, 36px); font-weight: 700; letter-spacing: -0.022em;
-  line-height: 1.12; margin: 0 0 10px;
+  font-size: clamp(28px, 5vw, 40px); font-weight: 400; letter-spacing: -0.012em;
+  line-height: 1.1; margin: 0 0 12px;
 }
 .lede { font-size: 17px; color: var(--ink-dim); margin: 0 0 22px; max-width: 60ch; }
 .lede b { color: var(--mint); font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -265,7 +268,7 @@ section p strong { color: var(--ink); font-weight: 500; }
 .seg { display: inline-flex; border: 1px solid var(--rule-strong); border-radius: 7px; overflow: hidden; }
 .seg button {
   appearance: none; border: 0; background: transparent; color: var(--muted);
-  font-family: "Space Grotesk", sans-serif; font-size: 12.5px; font-weight: 600;
+  font-family: "Instrument Sans", sans-serif; font-size: 12.5px; font-weight: 600;
   padding: 5px 13px; cursor: pointer; border-right: 1px solid var(--rule);
   transition: background 130ms ease-out, color 130ms ease-out;
 }
@@ -277,8 +280,8 @@ section p strong { color: var(--ink); font-weight: 500; }
 .dash { padding: 18px 14px 4px; }
 .dash-hero { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .dash-hero .big {
-  font-family: "Outfit", sans-serif; font-weight: 300; letter-spacing: -0.035em;
-  font-size: clamp(42px, 10vw, 64px); line-height: 1; font-variant-numeric: tabular-nums;
+  font-family: "Newsreader", Georgia, serif; font-weight: 300; letter-spacing: -0.03em;
+  font-size: clamp(44px, 10.5vw, 68px); line-height: 1; font-variant-numeric: lining-nums tabular-nums;
 }
 .dash-hero .unit { color: var(--muted); font-size: 13px; }
 .delta {
@@ -317,7 +320,7 @@ section p strong { color: var(--ink); font-weight: 500; }
   padding: 8px 0; border-top: 1px solid var(--rule);
 }
 .facts dt {
-  font-family: "Space Grotesk", sans-serif; font-size: 10.5px; font-weight: 500;
+  font-family: "Instrument Sans", sans-serif; font-size: 10.5px; font-weight: 500;
   letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted); padding-top: 3px;
 }
 .facts dd { margin: 0; color: var(--ink); font-variant-numeric: tabular-nums; font-size: 14.5px; }
@@ -327,17 +330,17 @@ section p strong { color: var(--ink); font-weight: 500; }
 /* ---- pull quote ---- */
 blockquote {
   margin: 26px 0; padding: 2px 0 2px 18px; border-left: 2px solid var(--mint);
-  font-family: "Space Grotesk", sans-serif; font-size: 18.5px; font-weight: 500;
-  line-height: 1.42; color: var(--ink); max-width: 34ch;
+  font-family: "Newsreader", Georgia, serif; font-style: italic; font-weight: 400;
+  font-size: 21px; line-height: 1.38; color: var(--ink); max-width: 34ch;
 }
 blockquote small {
-  display: block; margin-top: 7px; font-family: "Outfit", sans-serif;
+  display: block; margin-top: 7px; font-family: "Instrument Sans", sans-serif;
   font-size: 12.5px; font-weight: 400; color: var(--muted); line-height: 1.5;
 }
 
 /* ---- links + footer ---- */
 .plinks { display: flex; flex-wrap: wrap; gap: 9px 22px; margin-top: 22px; align-items: center; }
-.plinks a { font-family: "Space Grotesk", sans-serif; font-weight: 600; font-size: 14.5px; text-decoration: none; }
+.plinks a { font-family: "Instrument Sans", sans-serif; font-weight: 600; font-size: 14.5px; text-decoration: none; }
 .plinks a:hover { text-decoration: underline; }
 .plinks span { color: var(--muted); font-size: 13px; }
 footer { padding-block: 32px 56px; font-size: 13px; color: var(--muted); }
